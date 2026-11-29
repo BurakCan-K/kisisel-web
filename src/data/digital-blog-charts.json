@@ -1,0 +1,104 @@
+[
+  {
+    "asset": "01-sosyal-medya-girisimler.svg",
+    "unit": "%",
+    "scope": "Türkiye, 10+ çalışanlı girişimler",
+    "values": {
+      "2021": 34.6,
+      "2025": 55.2,
+      "2026": 57.7
+    },
+    "sources": [
+      "https://data.tuik.gov.tr/Bulten/Index?p=Girisimlerde-Bilisim-Teknolojileri-Kullanim-Arastirmasi-2025-54012",
+      "https://veriportali.tuik.gov.tr/tr/press/58021"
+    ]
+  },
+  {
+    "asset": "01-isletme-buyuklugu.svg",
+    "unit": "%",
+    "scope": "Türkiye, 2026, sosyal medya kullanan girişimler",
+    "values": {
+      "10–49": 55,
+      "50–249": 68.4,
+      "250+": 86.6
+    },
+    "sources": [
+      "https://veriportali.tuik.gov.tr/tr/press/58021"
+    ]
+  },
+  {
+    "asset": "02-internet-kullanimi.svg",
+    "unit": "%",
+    "scope": "Türkiye, 16–74 yaş",
+    "values": {
+      "2025": 90.9,
+      "2026": 92.3
+    },
+    "sources": [
+      "https://veriportali.tuik.gov.tr/tr/press/58006"
+    ]
+  },
+  {
+    "asset": "02-dijital-esitsizlik.svg",
+    "unit": "%",
+    "scope": "Türkiye, son 12 ayda özel amaçla e-devlet, 2026",
+    "values": {
+      "25–34": 93,
+      "65–74": 31.3
+    },
+    "sources": [
+      "https://veriportali.tuik.gov.tr/tr/press/58006"
+    ]
+  },
+  {
+    "asset": "03-eticaret-gsyh.svg",
+    "unit": "%",
+    "scope": "Türkiye, yurt içi e-ticaret / GSYH",
+    "values": {
+      "2024": 6.5,
+      "2025": 6.9
+    },
+    "sources": [
+      "https://www.ticaret.gov.tr/duyurular/turkiyede-e-ticaretin-gorunumu-raporu-yayinlandi-06-05-2025",
+      "https://ticaret.gov.tr/duyurular/turkiyede-e-ticaretin-gorunumu-raporu-yayinlandi-12-05-2026"
+    ]
+  },
+  {
+    "asset": "03-ornek-huni.svg",
+    "unit": "adet",
+    "scope": "Varsayımsal örnek",
+    "values": {
+      "gosterim": 10000,
+      "ziyaret": 200,
+      "talep": 20,
+      "satis": 5
+    },
+    "illustrative": true
+  },
+  {
+    "asset": "04-arastirma-kapsami.svg",
+    "scope": "Farklı örneklem türleri, kıyaslanamaz",
+    "values": {
+      "Fogg 2001 katılımcı": "1400+",
+      "Kim ve Peterson 2017 ampirik çalışma": 150,
+      "Ismagilova vd. 2020 çalışma": 69
+    },
+    "sources": [
+      "https://doi.org/10.1145/365024.365037",
+      "https://doi.org/10.1016/j.intmar.2017.01.001",
+      "https://doi.org/10.1007/s10796-019-09924-y"
+    ]
+  },
+  {
+    "asset": "04-performans-hedefleri.svg",
+    "scope": "Google Core Web Vitals iyi deneyim hedefleri",
+    "values": {
+      "LCP": "≤2.5 sn",
+      "INP": "<200 ms",
+      "CLS": "<0.1"
+    },
+    "sources": [
+      "https://developers.google.com/search/docs/appearance/core-web-vitals"
+    ]
+  }
+]

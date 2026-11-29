@@ -1,0 +1,48 @@
+---
+import type { ProjectImage } from '../../data/projects';
+
+interface Props { images: ProjectImage[] }
+const { images } = Astro.props;
+---
+
+{images.length > 0 && (
+  <section aria-labelledby="project-gallery-title" data-project-gallery>
+    <h2 id="project-gallery-title" class="svc-heading">Proje galerisi</h2>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      {images.map((image) => (
+        <figure class="min-w-0">
+          <a href={image.src} data-gallery-image data-alt={image.alt} aria-label={`${image.alt} görüntüsünü büyüt`} class="block border border-(--line) bg-(--service-surface)">
+            <img src={image.thumbnail ?? image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="aspect-video w-full object-cover object-top" />
+          </a>
+          <figcaption class="mt-2 text-sm text-(--muted)">{image.alt}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <dialog aria-label="Büyütülmüş proje ekran görüntüsü" class="fixed inset-0 m-auto max-h-[90dvh] w-[min(94vw,75rem)] max-w-none overflow-auto border border-(--ink) bg-(--service-surface) p-3 backdrop:bg-black/65">
+      <form method="dialog" class="sticky top-0 flex justify-end pb-2">
+        <button class="svc-button focus-visible:outline-2 focus-visible:outline-offset-2" autofocus>Kapat</button>
+      </form>
+      <img alt="" class="mx-auto h-auto max-w-full" data-enlarged-image />
+    </dialog>
+  </section>
+)}
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-project-gallery]')) {
+    const dialog = gallery.querySelector('dialog');
+    const image = gallery.querySelector<HTMLImageElement>('[data-enlarged-image]');
+    if (!dialog || !image || typeof dialog.showModal !== 'function') continue;
+    let trigger: HTMLAnchorElement | null = null;
+    for (const link of gallery.querySelectorAll<HTMLAnchorElement>('[data-gallery-image]')) {
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        trigger = link;
+        image.alt = link.dataset.alt ?? '';
+        image.src = link.href;
+        dialog.showModal();
+      });
+    }
+    dialog.addEventListener('close', () => trigger?.focus());
+  }
+</script>

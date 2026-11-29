@@ -5,11 +5,14 @@ import ServiceCTA from '../../components/services/ServiceCTA.astro';
 import ServiceComparison from '../../components/services/ServiceComparison.astro';
 import ServiceFAQ from '../../components/services/ServiceFAQ.astro';
 import ServicePrice from '../../components/services/ServicePrice.astro';
+import ProjectPreview from '../../components/projects/ProjectPreview.astro';
+import { projects } from '../../data/projects';
+import { sectorSolutions, solutionPath } from '../../data/sector-solutions';
 import {
   commerceComparison, quoteURL, servicePath, services, webComparison, webPackages, type Service,
 } from '../../data/services';
 import { siteOrigin } from '../../data/site';
-import { routes, ui } from '../../i18n/config';
+import { routes } from '../../i18n/config';
 
 export function getStaticPaths() {
   return services.map((service, index) => ({ params: { slug: service.slug }, props: { service, index } }));
@@ -18,8 +21,7 @@ export function getStaticPaths() {
 interface Props { service: Service; index: number }
 const { service, index } = Astro.props;
 const canonicalURL = siteOrigin + servicePath(service.slug);
-const projectIndex = ui.tr.projects.projects.findIndex(({ title }) => title === service.relatedProject);
-const relatedProject = ui.tr.projects.projects[projectIndex];
+const relatedProjects = projects.filter((project) => project.relatedServices.includes(service.slug));
 const commerceColumns = services.flatMap((item) =>
   item.comparison === 'commerce' && item.startingPrice !== null
     ? [{ label: item.category, title: item.title, price: item.startingPrice, href: servicePath(item.slug) }]
@@ -140,15 +142,17 @@ const structuredData = {
         columns={commerceColumns} rows={commerceComparison} />
     )}
 
-    {relatedProject && (
+    {relatedProjects.length > 0 && (
       <section aria-labelledby="related-title">
-        <h2 id="related-title" class="svc-heading mb-5">İlgili çalışma</h2>
-        <article class="border-y border-(--ink) py-5">
-          <p class="svc-eyebrow">{relatedProject.status} çalışma</p>
-          <h3 class="mt-2 text-xl font-bold">{relatedProject.title}</h3>
-          <p class="mt-2 max-w-2xl leading-7 text-(--muted)">{relatedProject.description}</p>
-          <a href={`${routes.tr.projects}#proje-${projectIndex + 1}`} class="svc-link mt-2 inline-flex min-h-11 items-center">Portfolyoda İnceleyin</a>
-        </article>
+        <h2 id="related-title" class="svc-heading mb-5">İlgili canlı çalışmalar</h2>
+        {service.comparison === 'web' && (
+          <nav aria-label="Sektöre özel çözümler" class="mb-5 flex flex-wrap gap-3">
+            {sectorSolutions.map(({ slug, label }) => <a class="svc-button" href={solutionPath(slug)}>{label}</a>)}
+          </nav>
+        )}
+        <div class="grid gap-x-6 gap-y-9 md:grid-cols-2">
+          {relatedProjects.map((project) => <ProjectPreview project={project} />)}
+        </div>
       </section>
     )}
 

@@ -2,6 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { routes, ui, type Lang } from '../../i18n/config';
 import { servicePath, services } from '../../data/services';
+import '../../styles/services.css';
+import ProjectPreview from '../projects/ProjectPreview.astro';
+import { featuredProjects } from '../../data/projects';
 
 interface Props {
   lang: Lang;
@@ -77,6 +80,19 @@ const homeServices = lang === 'tr'
       </div>
     </section>
 
+    {lang === 'tr' ? (
+      <section class="service-experience" aria-labelledby="live-projects-title">
+        <div class="mb-6 border-b border-(--ink) pb-5">
+          <p class="svc-eyebrow">Portföy / Seçili Çalışmalar</p>
+          <h2 id="live-projects-title" class="svc-heading mt-3">Farklı sektörler. İşletmeye özel çözümler.</h2>
+          <p class="mt-4 max-w-3xl leading-7 text-(--muted)">Farklı sektörlerin ihtiyaçlarına yönelik geliştirdiğim web sitelerini inceleyin. Tasarımdan kullanıcı deneyimine ve işlevselliğe kadar her proje, ilgili sektörün gereksinimleri doğrultusunda şekillendirilmiştir.</p>
+          <a class="svc-link mt-2 inline-flex min-h-11 items-center" href={routes.tr.projects}>Tüm Çalışmaları İnceleyin</a>
+        </div>
+        <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
+          {featuredProjects.map((project) => <ProjectPreview project={project} />)}
+        </div>
+      </section>
+    ) : (
     <section aria-labelledby="featured-projects-title">
       <div class="mb-8 flex items-end justify-between gap-6 border-b border-[#171713] pb-4">
         <div>
@@ -103,6 +119,7 @@ const homeServices = lang === 'tr'
         ))}
       </div>
     </section>
+    )}
 
     <section aria-labelledby="process-title">
       <div class="mb-8 max-w-2xl">

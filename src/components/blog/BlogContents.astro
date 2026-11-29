@@ -1,0 +1,33 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+  label: string;
+}
+const { headings, label } = Astro.props;
+const sections = headings.flatMap((heading, index) => {
+  if (heading.depth !== 2) return [];
+  const subsections = [];
+  for (const subheading of headings.slice(index + 1)) {
+    if (subheading.depth <= 2) break;
+    if (subheading.depth === 3) subsections.push(subheading);
+  }
+  return [{ ...heading, subsections }];
+});
+---
+
+<nav aria-label={label}>
+  <ol class="space-y-2" role="list">
+    {sections.map((heading) => (
+      <li>
+        <a href={`#${heading.slug}`} class="inline-block py-1 hover:underline hover:decoration-(--signal) hover:underline-offset-4">{heading.text}</a>
+        {heading.subsections.length > 0 && (
+          <ol class="ml-2 space-y-1 border-l border-(--line) pl-3 text-(--muted)" role="list">
+            {heading.subsections.map((subheading) => (
+              <li><a href={`#${subheading.slug}`} class="inline-block py-1 hover:underline hover:decoration-(--signal) hover:underline-offset-4">{subheading.text}</a></li>
+            ))}
+          </ol>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

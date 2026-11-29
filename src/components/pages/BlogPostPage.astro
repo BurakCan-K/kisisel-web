@@ -1,37 +1,145 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogContents from '../blog/BlogContents.astro';
+import '../../styles/services.css';
+import '../../styles/blog.css';
+import { blogDescription, blogOrder, blogPath, blogShareImage, readingMinutes, type BlogPost } from '../../data/blog';
+import { projectPath, projects } from '../../data/projects';
+import { servicePath, services } from '../../data/services';
+import { siteOrigin } from '../../data/site';
 import { routes, ui, type Lang } from '../../i18n/config';
 
 interface Props {
   lang: Lang;
-  post: CollectionEntry<'blog'>;
+  post: BlogPost;
   alternatePath?: string;
 }
-
 const { lang, post, alternatePath } = Astro.props;
-const copy = ui[lang].blog;
-const { Content } = await render(post);
-const formattedDate = new Intl.DateTimeFormat(ui[lang].locale, {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-}).format(post.data.pubDate);
+const { data } = post;
+const isTurkish = lang === 'tr';
+const { Content, headings } = await render(post);
+const tocTitle = isTurkish ? 'İçindekiler' : 'Contents';
+const category = data.category ?? (isTurkish ? 'Web Geliştirme' : 'Web Development');
+const seoTitle = data.seoTitle ?? `${data.title} | Blog`;
+const description = data.seoDescription ?? blogDescription(post);
+const canonical = siteOrigin + blogPath(post);
+const shareImage = blogShareImage(post) ?? (isTurkish ? '/og-image.png' : '/og-image-en.png');
+const dateFormatter = new Intl.DateTimeFormat(ui[lang].locale, { dateStyle: 'long', timeZone: 'UTC' });
+const relatedPosts = (await getCollection('blog'))
+  .filter((entry) => entry.id !== post.id && entry.data.lang === lang && (!data.cover || entry.data.cover))
+  .sort(blogOrder)
+  .slice(0, 3);
+const relatedProjects = projects.filter((project) => post.body?.includes(`(${project.liveUrl})`));
+const relatedServiceSlugs: Record<string, string[]> = {
+  'Dijital Dönüşüm': ['kurumsal-web-sitesi', 'dijital-urun-katalogu'],
+  'Dijital Kültür': ['kurumsal-web-sitesi'],
+  'Dijital Pazarlama': ['kurumsal-web-sitesi', 'dijital-urun-katalogu'],
+  'Web Tasarımı ve Kullanıcı Deneyimi': ['kurumsal-web-sitesi', 'randevu-uygulamalari'],
+};
+const relatedServices = services.filter((service) => relatedServiceSlugs[category]?.includes(service.slug));
+const references = post.body?.split(/^## Kaynakça\s*$/m)[1] ?? '';
+const referencesHeading = headings.find((heading) => heading.text === 'Kaynakça');
+const citations = [...references.matchAll(/\]\((https:\/\/[^\s)]+)\)/g)].map((match) => match[1]);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: data.title, description, url: canonical, mainEntityOfPage: canonical,
+      image: new URL(shareImage, siteOrigin).href, inLanguage: lang, articleSection: category,
+      datePublished: data.pubDate?.toISOString(), dateModified: data.updatedAt?.toISOString(),
+      author: data.author ? { '@type': 'Person', name: data.author } : undefined,
+      publisher: { '@type': 'Person', name: 'Burak Can Kahraman', url: siteOrigin + routes.tr.home },
+      citation: citations.length ? citations : undefined,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: ui[lang].layout.nav.home, item: siteOrigin + routes[lang].home },
+        { '@type': 'ListItem', position: 2, name: ui[lang].layout.nav.blog, item: siteOrigin + routes[lang].blog },
+        { '@type': 'ListItem', position: 3, name: data.title, item: canonical },
+      ],
+    },
+  ],
+};
 ---
 
-<BaseLayout lang={lang} routeKey="blog" alternatePath={alternatePath} title={`${post.data.title} | Blog`} description={post.data.description}>
-  <article>
-    <a href={routes[lang].blog} class="inline-flex font-mono text-xs font-bold tracking-wide text-[#65645d] uppercase transition-colors hover:text-[#f4511e]">{copy.back}</a>
-    <header class="mt-10 border-b border-[#171713] pb-10">
-      <time datetime={post.data.pubDate.toISOString()} class="font-mono text-[10px] font-bold tracking-[0.18em] text-[#f4511e] uppercase">{formattedDate}</time>
-      <h1 class="mt-4 max-w-4xl text-4xl leading-[0.95] font-black tracking-[-0.055em] text-[#171713] sm:text-6xl">{post.data.title}</h1>
-      <p class="mt-6 max-w-2xl text-lg leading-8 text-[#65645d]">{post.data.description}</p>
-      {post.data.tags.length > 0 && <ul class="mt-6 flex flex-wrap gap-2" aria-label="Article tags">
-        {post.data.tags.map((tag) => <li class="border border-[#cfcbc0] px-2.5 py-1 font-mono text-[10px] font-bold text-[#65645d] uppercase">{tag}</li>)}
+<BaseLayout lang={lang} routeKey="blog" alternatePath={alternatePath} translated={Boolean(alternatePath)}
+  title={seoTitle} description={description} canonicalURL={canonical} image={shareImage} ogType="article"
+  publishedTime={data.pubDate?.toISOString()} modifiedTime={data.updatedAt?.toISOString()}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
+  <article class="service-experience">
+    <nav aria-label={isTurkish ? 'Sayfa yolu' : 'Breadcrumb'} class="mb-6 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+      <a class="svc-link" href={routes[lang].home}>{ui[lang].layout.nav.home}</a>
+      <span aria-hidden="true">/</span>
+      <a class="svc-link" href={routes[lang].blog}>{ui[lang].layout.nav.blog}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-(--muted)">{category}</span>
+    </nav>
+    <header class="border-y border-(--ink) py-7 sm:py-10">
+      <p class="svc-eyebrow">{category}</p>
+      <h1 class="mt-4 max-w-4xl text-[clamp(2.05rem,6vw,4.75rem)] leading-[.99] font-black tracking-[-.055em] [overflow-wrap:anywhere]">{data.title}</h1>
+      <p class="mt-4 max-w-3xl text-lg leading-8 text-(--muted)">{blogDescription(post)}</p>
+      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
+        {data.author && <span>{data.author}</span>}
+        {data.pubDate && <time datetime={data.pubDate.toISOString()}>{dateFormatter.format(data.pubDate)}</time>}
+        {data.updatedAt && <span>{isTurkish ? 'İçerik güncellemesi' : 'Updated'} <time datetime={data.updatedAt.toISOString()}>{dateFormatter.format(data.updatedAt)}</time></span>}
+        <span>{readingMinutes(post)} {isTurkish ? 'dk okuma' : 'min read'}</span>
+        {referencesHeading && <a class="svc-link inline-flex min-h-9 items-center" href={`#${referencesHeading.slug}`}>Kaynakça</a>}
+      </div>
+      {data.tags.length > 0 && <ul class="mt-4 flex flex-wrap gap-2" aria-label={isTurkish ? 'Etiketler' : 'Tags'} role="list">
+        {data.tags.map((tag) => <li class="border border-(--line) px-2 py-1 text-sm text-(--muted)">{tag}</li>)}
       </ul>}
     </header>
-    <div class="mt-10 max-w-3xl text-[1.05rem] leading-8 text-[#45443f] [&_a]:font-bold [&_a]:text-[#171713] [&_a]:underline [&_a]:decoration-[#f4511e] [&_a]:decoration-2 [&_a]:underline-offset-4 [&_blockquote]:my-7 [&_blockquote]:border-l-4 [&_blockquote]:border-[#f4511e] [&_blockquote]:pl-5 [&_blockquote]:italic [&_code]:bg-[#ded9cc] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:text-3xl [&_h2]:font-black [&_h2]:tracking-[-0.04em] [&_h2]:text-[#171713] [&_h3]:mt-9 [&_h3]:mb-3 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#171713] [&_li]:my-2 [&_ol]:my-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-5 [&_pre]:my-7 [&_pre]:overflow-x-auto [&_pre]:bg-[#171713] [&_pre]:p-5 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:text-[#f3f0e8] [&_strong]:font-bold [&_strong]:text-[#171713] [&_ul]:my-6 [&_ul]:list-disc [&_ul]:pl-6">
-      <Content />
+    {headings.length > 0 && (
+      <aside class="mt-4 lg:hidden">
+        <details class="border border-(--line) bg-(--service-surface) px-4 text-sm">
+          <summary class="cursor-pointer py-3 font-bold">{tocTitle}</summary>
+          <div class="pb-4"><BlogContents headings={headings} label={tocTitle} /></div>
+        </details>
+      </aside>
+    )}
+    {data.cover && <img src={data.cover} width="1200" height="650" alt="" decoding="async" class="mt-6 h-auto w-full max-w-4xl border border-(--line)" />}
+
+    <div class="mt-7 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(13rem,15rem)] lg:items-start">
+      {headings.length > 0 && (
+        <aside class="hidden min-w-0 lg:sticky lg:top-5 lg:col-start-2 lg:row-start-1 lg:block lg:max-h-[calc(100dvh-2.5rem)] lg:overflow-auto">
+          <div class="border-t-2 border-(--signal) bg-(--service-surface) p-4 text-sm">
+            <p class="mb-2 font-bold">{tocTitle}</p>
+            <BlogContents headings={headings} label={tocTitle} />
+          </div>
+        </aside>
+      )}
+      <div class="blog-prose min-w-0 w-full max-w-[72ch] bg-(--service-surface) px-4 py-2 sm:px-6 lg:col-start-1 lg:row-start-1">
+        <Content />
+      </div>
     </div>
+
+    {relatedPosts.length > 0 && <section class="mt-10 border-t border-(--ink) pt-6" aria-labelledby="related-reading">
+      <h2 id="related-reading" class="svc-heading">{isTurkish ? 'İlgili makaleler' : 'Related articles'}</h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        {relatedPosts.map((entry) => <li class="border-t border-(--line) pt-3">
+          {entry.data.category && <p class="svc-eyebrow mb-2">{entry.data.category}</p>}
+          <a class="svc-link [overflow-wrap:anywhere]" href={blogPath(entry)}>{entry.data.title}</a>
+        </li>)}
+      </ul>
+    </section>}
+    {(relatedServices.length > 0 || relatedProjects.length > 0) && (
+      <div class="mt-9 grid gap-6 border-y border-(--line) py-6 sm:grid-cols-2">
+        {relatedProjects.length > 0 && <section aria-labelledby="blog-related-projects">
+          <h2 id="blog-related-projects" class="text-xl font-bold">Makalede geçen portföy örnekleri</h2>
+          <ul class="mt-2 space-y-2" role="list">
+            {relatedProjects.map((project) => <li><a class="svc-link" href={projectPath(project.slug)}>{project.title}</a></li>)}
+          </ul>
+        </section>}
+        {relatedServices.length > 0 && <section aria-labelledby="blog-related-services">
+          <h2 id="blog-related-services" class="text-xl font-bold">İlgili hizmetler</h2>
+          <ul class="mt-2 space-y-2" role="list">
+            {relatedServices.map((service) => <li><a class="svc-link" href={servicePath(service.slug)}>{service.title}</a></li>)}
+          </ul>
+        </section>}
+      </div>
+    )}
   </article>
 </BaseLayout>

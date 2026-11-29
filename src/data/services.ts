@@ -85,7 +85,6 @@ export interface Service {
   excludedFeatures?: readonly string[];
   scope?: string;
   benefit: string;
-  relatedProject?: string;
   faq: readonly FAQ[];
   comparison?: 'web' | 'commerce';
 }
@@ -99,7 +98,7 @@ export const services: Service[] = [
     targetAudiences: ['Küçük ve orta ölçekli işletmeler', 'Kurumsal firmalar', 'Klinikler ve danışmanlık işletmeleri', 'Kafeler, restoranlar ve organizasyon işletmeleri'],
     includedFeatures: webBasics,
     benefit: 'Potansiyel müşteriler hizmetlerinizi telefonlarından inceleyebilir, konumunuzu bulabilir ve doğrudan size ulaşabilir.',
-    relatedProject: 'Hizmet İşletmesi Web Sitesi', comparison: 'web',
+    comparison: 'web',
     faq: [
       ['Temel site ile yönetim panelli site arasındaki fark nedir?', 'Temel site işletmenizi tanıtır. Yönetim panelli pakette hizmetleri, blogu ve görselleri ekibiniz panelden güncelleyebilir.'],
       ['Web sitem mobil cihazlara uygun olacak mı?', 'Evet. Her üç paket de telefon, tablet ve masaüstü için tasarlanır.'],
@@ -147,7 +146,7 @@ export const services: Service[] = [
     excludedFeatures: ['Tamamen sıfırdan geliştirilen özel e-ticaret yazılımı', 'Kart bilgilerinin mağaza tarafından saklanması'],
     scope: 'Başlangıç fiyatı, güvenilir hazır veya yeniden kullanılabilir bir ticaret altyapısı üzerine kurulan, kapsamı önceden belirlenmiş standart mağazalar için geçerlidir. Ödeme komisyonları, üçüncü taraf lisansları ve ek sunucu kaynakları proje bedelinden bağımsız değerlendirilebilir.',
     benefit: 'Sipariş, ürün ve stok takibi tek panelde olduğunda tekrarlayan işleri azaltabilir, satışın durumunu daha kolay izleyebilirsiniz.',
-    relatedProject: 'Online Mağaza Deneyimi', comparison: 'commerce',
+    comparison: 'commerce',
     faq: [
       ['Ödeme sistemi nasıl çalışır?', 'Müşteri ödemeyi seçilen ödeme sağlayıcısının güvenli akışında tamamlar. Mağaza siparişin ödeme sonucunu alır. Sağlayıcının komisyonu ve başvuru koşulları ayrı değerlendirilir.'],
       ['Pazaryeri ve e-fatura bağlantısı eklenebilir mi?', 'Evet. Kullanılan platformlar ve iş akışı netleştiğinde entegrasyonlar ayrıca tekliflendirilir.'],
@@ -172,7 +171,6 @@ export const services: Service[] = [
     excludedFeatures: ['Tıbbi kayıt ve sağlık verisi yönetimi'],
     scope: 'Başlangıç fiyatı tek işletmeye yönelik, önceden belirlenmiş sınırlı proje kapsamı için geçerlidir.',
     benefit: 'Telefonla saat belirleme trafiğini azaltır ve ekibinizin güncel takvimi tek yerden takip etmesini sağlar.',
-    relatedProject: 'Randevu Planlama Uygulaması',
     faq: [
       ['Randevu sistemi işletmeme özel geliştirilebilir mi?', 'Evet. Hizmet süreleri, çalışma saatleri ve onay akışı işletmenizin düzenine göre yapılandırılır.'],
       ['Birden fazla şube ve personelle kullanılabilir mi?', 'Şube ve gelişmiş personel planlaması, çalışma düzeninizi inceledikten sonra ek kapsam olarak tekliflendirilir.'],

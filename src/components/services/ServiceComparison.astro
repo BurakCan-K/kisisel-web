@@ -13,8 +13,9 @@ interface Props {
   introduction: string;
   columns: Column[];
   rows: ComparisonRow[];
+  getQuoteURL?: (title: string) => string;
 }
-const { title, introduction, columns, rows } = Astro.props;
+const { title, introduction, columns, rows, getQuoteURL = quoteURL } = Astro.props;
 ---
 
 <section id="karsilastirma" class="scroll-mt-8" aria-labelledby="comparison-title" data-service-comparison>
@@ -63,7 +64,7 @@ const { title, introduction, columns, rows } = Astro.props;
           <th scope="row" class="sticky left-0 bg-(--paper) p-3">Teklif</th>
           {columns.map((column) => (
             <td class="border-l border-(--line) p-3">
-              <a href={quoteURL(column.title)} aria-label={`${column.label} için teklif alın`} class="svc-button">Teklif alın</a>
+              <a href={getQuoteURL(column.title)} aria-label={`${column.label} için teklif alın`} class="svc-button">Teklif alın</a>
             </td>
           ))}
         </tr>

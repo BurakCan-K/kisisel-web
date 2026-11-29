@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const copy = ui[lang].projects;
 ---
 
-<BaseLayout lang={lang} routeKey="projects" title={copy.title} description={copy.description}>
+<BaseLayout lang={lang} routeKey="projects" title={copy.title} description={copy.description} translated={false}>
   <section aria-labelledby="projects-title">
     <header class="grid gap-6 border-b border-[#171713] pb-10 sm:grid-cols-[1fr_1.2fr] sm:items-end">
       <div>

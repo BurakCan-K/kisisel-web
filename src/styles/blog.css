@@ -1,0 +1,76 @@
+.blog-prose {
+  color: #45443f;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.blog-prose :is(h2, h3) {
+  color: var(--ink);
+  line-height: 1.18;
+  scroll-margin-top: 1.25rem;
+}
+
+.blog-prose h2 {
+  margin-block: 2rem 1rem;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 900;
+  letter-spacing: -.035em;
+}
+
+.blog-prose h3 {
+  margin-block: 1.5rem .75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.blog-prose p { margin-block: 1rem; }
+.blog-prose :is(ul, ol) { margin-block: 1.2rem; padding-inline-start: 1.5rem; }
+.blog-prose ol { list-style: decimal; }
+.blog-prose ul { list-style: disc; }
+.blog-prose li + li { margin-top: .5rem; }
+.blog-prose strong { color: var(--ink); }
+.blog-prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--service-accent-text);
+  text-underline-offset: .2em;
+}
+.blog-prose .blog-citation { font-weight: 700; color: var(--service-accent-text); }
+.blog-prose .blog-source-anchor { scroll-margin-top: 1rem; }
+.blog-prose li:has(.blog-source-anchor:target) { background-color: #f4dfcf; }
+
+.blog-prose blockquote {
+  margin-block: 1.6rem 0;
+  border-left: 3px solid var(--service-accent-text);
+  background: var(--paper);
+  padding: .9rem 1rem;
+  font-style: italic;
+}
+.blog-prose blockquote p { margin: 0; }
+.blog-prose .blog-quote-note { margin-block: .5rem 1.4rem; font-size: .9375rem; }
+.blog-prose code { background: var(--paper); padding: .1em .25em; font-size: .92em; }
+.blog-prose pre { margin-block: 1.35rem; overflow: auto; padding: 1rem; }
+.blog-prose pre code { background: transparent; padding: 0; }
+
+.blog-figure {
+  margin-block: 1.7rem;
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+}
+.blog-figure > a { display: block; }
+.blog-figure img { display: block; width: 100%; height: auto; }
+.blog-figure figcaption { border-top: 1px solid var(--line); padding: .7rem .85rem; font-size: .9375rem; line-height: 1.55; }
+
+.blog-chart-data {
+  border-top: 1px solid var(--line);
+  padding: .7rem .85rem;
+}
+.blog-chart-data summary { cursor: pointer; font-size: .9375rem; font-weight: 700; }
+
+.blog-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.5rem; }
+.blog-table-scroll table { min-width: 34rem; }
+.blog-prose table { width: 100%; border-collapse: collapse; font-size: .9375rem; line-height: 1.45; }
+.blog-prose :is(th, td) { border: 1px solid var(--line); padding: .65rem; text-align: left; vertical-align: top; }
+.blog-prose thead th { background-color: var(--paper); color: var(--ink); }
+.blog-prose table caption { padding: .7rem 0 .45rem; text-align: left; font-weight: 700; }

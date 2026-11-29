@@ -3,6 +3,9 @@ import { getCollection } from 'astro:content';
 import { servicePath, services } from '../data/services';
 import { siteOrigin } from '../data/site';
 import { routes } from '../i18n/config';
+import { projectPath, projects } from '../data/projects';
+import { sectorSolutions, solutionPath } from '../data/sector-solutions';
+import { blogPath } from '../data/blog';
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('blog');
@@ -11,10 +14,9 @@ export const GET: APIRoute = async () => {
     ...Object.values(routes.en),
     '/kart',
     ...services.map(({ slug }) => servicePath(slug)),
-    ...posts.map(({ id, data }) => {
-      const slug = id.replace(/^(tr|en)\//, '').split('/').map(encodeURIComponent).join('/');
-      return `${routes[data.lang].blog}/${slug}/`;
-    }),
+    ...projects.map(({ slug }) => projectPath(slug)),
+    ...sectorSolutions.map(({ slug }) => solutionPath(slug)),
+    ...posts.map(blogPath),
   ];
   const urls = paths.map((path) => `  <url><loc>${siteOrigin}${path}</loc></url>`).join('\n');
   return new Response(

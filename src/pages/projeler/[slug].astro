@@ -1,0 +1,86 @@
+---
+import '../../styles/services.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectGallery from '../../components/projects/ProjectGallery.astro';
+import ServicePrice from '../../components/services/ServicePrice.astro';
+import { projectPath, projectQuoteURL, projects, type Project } from '../../data/projects';
+import { servicePath, services } from '../../data/services';
+import { siteOrigin } from '../../data/site';
+import { routes } from '../../i18n/config';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const { desktopImage, mobileImage } = project;
+const relatedService = services.find((service) => project.relatedServices.includes(service.slug));
+const liveLabel = `${project.title} canlı web sitesini aç (yeni sekme)`;
+---
+
+<BaseLayout routeKey="projects" title={`${project.title} | Web Sitesi Portföyü`}
+  description={project.shortDescription} canonicalURL={siteOrigin + projectPath(project.slug)}
+  image={project.socialImage} translated={false}>
+  <div class="service-experience space-y-12 sm:space-y-16">
+    <div>
+      <nav class="mb-6" aria-label="Sayfa yolu">
+        <a class="svc-link" href={routes.tr.projects}>Tüm Projeler</a>
+        <span aria-hidden="true" class="mx-1">/</span>
+        <span aria-current="page" class="text-sm text-(--muted)">{project.title}</span>
+      </nav>
+      <header class="border-y border-(--ink) py-7 sm:py-10">
+        <p class="svc-eyebrow">{project.sector}</p>
+        <h1 class="mt-3 text-[clamp(2.45rem,7vw,5.25rem)] leading-none font-black tracking-[-.065em]">{project.title}</h1>
+        <p class="mt-4 font-bold">{project.projectType}</p>
+        <p class="mt-2 max-w-3xl text-lg leading-8 text-(--muted)">{project.fullDescription}</p>
+        <p class="mt-4 max-w-3xl border-l-2 border-(--signal) pl-3 text-sm leading-6">{project.note}</p>
+        <a class="svc-button mt-5" data-primary href={project.liveUrl} aria-label={liveLabel} target="_blank" rel="noopener noreferrer">Canlı Siteyi İncele</a>
+      </header>
+    </div>
+    <section aria-labelledby="device-title">
+      <h2 id="device-title" class="svc-heading">Masaüstü ve mobil görünüm</h2>
+      <div class="mt-5 grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_22%]">
+        {[desktopImage, mobileImage].map((image, index) => (
+          <figure class:list={['min-w-0', index === 1 && 'mx-auto w-full max-w-54 sm:max-w-none']}>
+            <a href={image.src} target="_blank" rel="noopener noreferrer" aria-label={`${image.alt} (yeni sekme)`} class="block border border-(--line) bg-(--service-surface) p-2">
+              <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="h-auto w-full" />
+            </a>
+            <figcaption class="mt-2 text-sm text-(--muted)">{index === 0 ? 'Masaüstü' : 'Mobil'}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+    <section class="grid gap-7 border-y border-(--ink) py-6 md:grid-cols-2" aria-label="Proje yaklaşımı">
+      <div>
+        <h2 class="svc-heading">Projenin amacı</h2>
+        <p class="mt-3 leading-7 text-(--muted)">{project.projectGoal}</p>
+      </div>
+      <div>
+        <h2 class="svc-heading">Tasarım yaklaşımı</h2>
+        <p class="mt-3 leading-7 text-(--muted)">{project.designApproach}</p>
+      </div>
+    </section>
+    <section aria-labelledby="features-title">
+      <h2 id="features-title" class="svc-heading">Öne çıkan özellikler</h2>
+      <ul class="mt-4 grid gap-x-6 border-y border-(--ink) md:grid-cols-2">
+        {project.features.map((feature) => <li class="border-b border-(--line) px-1 py-3">{feature}</li>)}
+      </ul>
+    </section>
+    <ProjectGallery images={project.galleryImages} />
+    {project.fullImage && <a href={project.fullImage} target="_blank" rel="noopener noreferrer" class="svc-link inline-flex min-h-11 items-center">Tam Sayfa Masaüstü Görüntüsü (yeni sekme)</a>}
+    <section class="border border-(--ink) border-t-4 border-t-(--signal) bg-(--service-surface) p-5 sm:p-8" aria-labelledby="project-quote-title">
+      <h2 id="project-quote-title" class="svc-heading">İşletmeniz için benzer bir web sitesi mi istiyorsunuz?</h2>
+      <p class="mt-3 max-w-3xl leading-7 text-(--muted)">İlgili hizmetin başlangıç kapsamını inceleyebilir veya işletmenizin ihtiyaçlarına göre bir teklif isteyebilirsiniz.</p>
+      {relatedService && <div class="mt-5">
+        <p class="mb-2 text-sm font-bold">İlgili hizmet · {relatedService.title}</p>
+        <ServicePrice price={relatedService.startingPrice} />
+      </div>}
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a class="svc-button" data-primary href={projectQuoteURL(project)}>Benzer Bir Proje İçin Teklif Al</a>
+        <a class="svc-button" href={relatedService ? servicePath(relatedService.slug) : routes.tr.services}>Hizmetleri ve Fiyatları İncele</a>
+        <a class="svc-button" href={project.liveUrl} aria-label={liveLabel} target="_blank" rel="noopener noreferrer">Canlı Web Sitesini İncele</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
