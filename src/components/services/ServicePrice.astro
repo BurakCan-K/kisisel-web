@@ -1,0 +1,10 @@
+---
+import { formatPrice } from '../../data/services';
+interface Props { price: number | null }
+const { price } = Astro.props;
+---
+
+<div>
+  <p class="font-mono text-sm text-(--muted)">{price === null ? 'Fiyatlandırma' : 'Başlangıç fiyatı'}</p>
+  <p class="mt-1 text-3xl font-black tracking-tight">{formatPrice(price)}</p>
+</div>

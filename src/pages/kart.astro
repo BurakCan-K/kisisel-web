@@ -1,17 +1,18 @@
 ---
 import CardLayout from '../layouts/CardLayout.astro';
 import { routes } from '../i18n/config';
+import { siteOrigin, whatsappURL } from '../data/site';
 
 const pageTitle = 'Burak Can Kahraman | Dijital İletişim Kartı';
 const pageDescription =
   'Burak Can Kahraman ile web tasarım, e-ticaret, randevu uygulamaları ve özel yazılım çözümleri için iletişime geçin.';
-const canonicalURL = 'https://burakcankahraman-web.vercel.app/kart';
+const canonicalURL = `${siteOrigin}/kart`;
 
 const contactLinks = [
   {
     label: "WhatsApp'tan İletişime Geç",
     ariaLabel: "Burak Can Kahraman'a WhatsApp üzerinden mesaj gönder",
-    href: 'https://wa.me/905534145795',
+    href: whatsappURL,
     icon: 'whatsapp',
   },
   {

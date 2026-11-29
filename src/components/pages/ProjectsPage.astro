@@ -18,8 +18,8 @@ const copy = ui[lang].projects;
     </header>
 
     <div class="mt-12 grid gap-px border border-[#171713] bg-[#171713] sm:grid-cols-2">
-      {copy.projects.map((project) => (
-        <article class="group flex min-h-80 flex-col bg-[#f3f0e8] p-6 transition-colors hover:bg-[#fffdf7] sm:p-8">
+      {copy.projects.map((project, index) => (
+        <article id={`proje-${index + 1}`} class="group flex min-h-80 scroll-mt-6 flex-col bg-[#f3f0e8] p-6 transition-colors hover:bg-[#fffdf7] sm:p-8">
           <div class="mb-8 flex items-center justify-between gap-4 font-mono text-[10px] font-bold tracking-widest uppercase">
             <span class="text-[#f4511e]">{project.type}</span>
             <span class="border border-[#cfcbc0] px-2 py-1 text-[#65645d]">{project.status}</span>

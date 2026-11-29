@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { routes, ui, type Lang } from '../../i18n/config';
+import { routes, ui } from '../../i18n/config';
 
-interface Props { lang: Lang; }
+interface Props { lang: 'en'; }
 const { lang } = Astro.props;
 const copy = ui[lang].services;
 ---

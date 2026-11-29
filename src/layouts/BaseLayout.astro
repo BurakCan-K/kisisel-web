@@ -10,6 +10,7 @@ interface Props {
   image?: string;
   canonicalURL?: string;
   alternatePath?: string;
+  translated?: boolean;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   image,
   canonicalURL,
   alternatePath,
+  translated = true,
 } = Astro.props;
 
 const copy = ui[lang];
@@ -46,13 +48,16 @@ const navigation: Array<{ key: RouteKey; label: string; href: string }> = (
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     {canonicalURL && <link rel="canonical" href={canonicalURL} />}
-    <link rel="alternate" hreflang={lang} href={Astro.url.pathname} />
-    <link rel="alternate" hreflang={alternateLang} href={languagePath} />
-    <link rel="alternate" hreflang="x-default" href={lang === 'tr' ? Astro.url.pathname : languagePath} />
+    {translated && <>
+      <link rel="alternate" hreflang={lang} href={Astro.url.pathname} />
+      <link rel="alternate" hreflang={alternateLang} href={languagePath} />
+      <link rel="alternate" hreflang="x-default" href={lang === 'tr' ? Astro.url.pathname : languagePath} />
+    </>}
 
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:image" content={pageImage} />
+    <meta property="og:image" content={canonicalURL ? new URL(pageImage, canonicalURL).href : pageImage} />
+    {canonicalURL && <meta property="og:url" content={canonicalURL} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
   </head>
@@ -91,7 +96,7 @@ const navigation: Array<{ key: RouteKey; label: string; href: string }> = (
           <a
             href={languagePath}
             lang={alternateLang}
-            hreflang={alternateLang}
+            hreflang={translated ? alternateLang : undefined}
             aria-label={`${copy.layout.languageSwitcher}: ${alternateLang === 'tr' ? 'Türkçe' : 'English'}`}
             class="border border-[#171713] px-2.5 py-1.5 font-mono text-[11px] font-bold tracking-wider text-[#171713] uppercase transition-colors hover:bg-[#f4511e] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171713]"
           >

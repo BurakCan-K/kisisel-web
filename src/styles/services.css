@@ -1,0 +1,53 @@
+.service-experience {
+  --service-accent-text: #a83516;
+  --service-surface: #fffdf7;
+}
+
+.svc-eyebrow {
+  color: var(--service-accent-text);
+  font: 700 .875rem/1.5 var(--font-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.svc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .625rem .9rem;
+  border: 1px solid var(--ink);
+  font-weight: 700;
+  text-align: center;
+  background: var(--service-surface);
+  color: var(--ink);
+}
+
+.svc-button[data-primary] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.svc-button:hover {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+.service-experience :is(a, summary, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.svc-link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--service-accent-text);
+  text-underline-offset: .23em;
+}
+
+.svc-heading {
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  line-height: 1.06;
+  font-weight: 900;
+  letter-spacing: -.045em;
+}

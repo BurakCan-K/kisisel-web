@@ -1,0 +1,91 @@
+---
+import { formatPrice, quoteURL, type ComparisonRow } from '../../data/services';
+
+interface Column {
+  label: string;
+  title: string;
+  price: number;
+  recommended?: boolean;
+  href?: string;
+}
+interface Props {
+  title: string;
+  introduction: string;
+  columns: Column[];
+  rows: ComparisonRow[];
+}
+const { title, introduction, columns, rows } = Astro.props;
+---
+
+<section id="karsilastirma" class="scroll-mt-8" aria-labelledby="comparison-title" data-service-comparison>
+  <h2 id="comparison-title" class="svc-heading">{title}</h2>
+  <p class="mt-3 max-w-3xl leading-7 text-(--muted)">{introduction}</p>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-(--muted) lg:hidden">Sütunları görmek için tabloyu yana kaydırabilirsiniz.</p>
+    <label hidden data-filter-label class="min-h-11 items-center gap-2 text-sm font-bold [&:not([hidden])]:inline-flex">
+      <input type="checkbox" class="size-5 accent-(--service-accent-text)" data-differences />
+      Sadece farkları göster
+    </label>
+    <span data-row-count class="sr-only" role="status"></span>
+  </div>
+  <div class="mt-2 overflow-x-auto border border-(--ink) bg-(--service-surface)" role="region" aria-label="Kaydırılabilir karşılaştırma tablosu" tabindex="0">
+    <table class="w-full min-w-135 border-separate border-spacing-0 text-left text-sm">
+      <caption class="sr-only">{title}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="sticky left-0 z-10 w-[32%] border-b border-(--ink) bg-(--paper) p-3">Özellik</th>
+          {columns.map((column) => (
+            <th scope="col" class:list={['border-b border-l border-(--ink) p-3 align-top', column.recommended ? 'bg-[#f4511e]/15' : 'bg-(--paper)']}>
+              {column.href ? <a href={column.href} class="svc-link">{column.label}</a> : column.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" class="sticky left-0 border-b border-(--line) bg-(--paper) p-3">Başlangıç fiyatı</th>
+          {columns.map((column) => <td class="border-b border-l border-(--line) p-3 font-bold">{formatPrice(column.price)}</td>)}
+        </tr>
+        {rows.map(({ label, values }) => (
+          <tr data-shared={values.every((value) => value === values[0]) ? 'true' : 'false'}>
+            <th scope="row" class="sticky left-0 border-b border-(--line) bg-(--paper) p-3">{label}</th>
+            {values.map((value) => (
+              <td class="border-b border-l border-(--line) p-3">
+                {value === 'Dahil' && <span aria-hidden="true" class="mr-1 font-bold text-(--service-accent-text)">✓</span>}
+                {value}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" class="sticky left-0 bg-(--paper) p-3">Teklif</th>
+          {columns.map((column) => (
+            <td class="border-l border-(--line) p-3">
+              <a href={quoteURL(column.title)} aria-label={`${column.label} için teklif alın`} class="svc-button">Teklif alın</a>
+            </td>
+          ))}
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<script>
+  for (const comparison of document.querySelectorAll<HTMLElement>('[data-service-comparison]')) {
+    const label = comparison.querySelector<HTMLLabelElement>('[data-filter-label]');
+    const filter = comparison.querySelector<HTMLInputElement>('[data-differences]');
+    const status = comparison.querySelector<HTMLElement>('[data-row-count]');
+    if (!label || !filter || !status) continue;
+    const sharedRows = comparison.querySelectorAll<HTMLTableRowElement>('[data-shared="true"]');
+    const differentRows = comparison.querySelectorAll('[data-shared="false"]').length;
+    const update = () => {
+      for (const row of sharedRows) row.hidden = filter.checked;
+      status.textContent = filter.checked ? `${differentRows} farklı özellik gösteriliyor.` : 'Tüm özellikler gösteriliyor.';
+    };
+    label.hidden = false;
+    filter.addEventListener('change', update);
+    update();
+  }
+</script>

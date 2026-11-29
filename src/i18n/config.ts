@@ -64,24 +64,6 @@ export const ui = {
       ],
       solutionsEyebrow: 'İşletmenize özel',
       solutionsTitle: 'Hangi çözümleri sunuyorum?',
-      solutionLink: 'İncele ↗',
-      solutions: [
-        {
-          title: 'Kurumsal Web Sitesi',
-          description: 'Hizmetlerinizi doğru anlatan, mobil uyumlu, hızlı ve arama motorlarına hazır web siteleri.',
-          anchor: 'web-sitesi',
-        },
-        {
-          title: 'E-Ticaret Çözümleri',
-          description: 'Ürünlerinizi sergileyebileceğiniz; sepet, ödeme ve sipariş süreçlerine uygun satış altyapıları.',
-          anchor: 'e-ticaret',
-        },
-        {
-          title: 'Randevu Uygulamaları',
-          description: 'Müşterilerinizin uygun tarih ve saati seçerek kolayca randevu oluşturabileceği sistemler.',
-          anchor: 'randevu',
-        },
-      ],
       projectsEyebrow: 'Portfolyo / Çözüm örnekleri',
       projectsTitle: 'Proje Yaklaşımları',
       allProjects: 'Tüm projeler ↗',
@@ -149,37 +131,6 @@ export const ui = {
       ctaEyebrow: 'Benzer bir projeye mi ihtiyacınız var?',
       ctaTitle: 'İşletmenize uygun çözümü birlikte planlayalım.',
       ctaButton: 'Projenizi anlatın ↗',
-    },
-    services: {
-      title: 'Web Çözümleri | Burak Can KAHRAMAN',
-      description: 'İşletmelere özel kurumsal web sitesi, e-ticaret ve çevrim içi randevu uygulaması çözümleri.',
-      eyebrow: 'Servis menüsü / 03 alan',
-      heading: 'Sunulan Hizmetler',
-      intro: 'İşletmenizin gerçek ihtiyacını anlayarak yalnızca görünen bir arayüz değil, müşterilerinizin kolayca kullanabileceği işlevsel bir dijital çözüm geliştiriyorum.',
-      items: [
-        {
-          id: 'web-sitesi',
-          title: 'Kurumsal Web Sitesi',
-          description: 'İşletmenizi ve hizmetlerinizi profesyonel şekilde anlatan; mobil uyumlu, hızlı ve arama motorlarına hazır web siteleri geliştiriyorum.',
-          details: ['İhtiyaca özel sayfa yapısı', 'Mobil uyumlu arayüz', 'SEO ve performans temeli'],
-        },
-        {
-          id: 'e-ticaret',
-          title: 'E-Ticaret Çözümleri',
-          description: 'Ürünlerinizi çevrim içi satabilmeniz için katalog, sepet, ödeme ve sipariş süreçlerine uygun e-ticaret deneyimleri oluşturuyorum.',
-          details: ['Ürün ve kategori yapısı', 'Sepet ve ödeme akışı', 'Sipariş deneyimi'],
-        },
-        {
-          id: 'randevu',
-          title: 'Randevu Uygulamaları',
-          description: 'Müşterilerinizin hizmet, tarih ve saat seçerek çevrim içi randevu oluşturabileceği, işletmenize özel uygulamalar geliştiriyorum.',
-          details: ['Hizmet ve takvim seçimi', 'Randevu oluşturma akışı', 'Yönetim ihtiyacına uygun yapı'],
-        },
-      ],
-      customEyebrow: 'Özel bir ihtiyacınız mı var?',
-      customTitle: 'Projenizi birlikte kapsamlandıralım.',
-      customDescription: 'Bu üç başlığın dışında yönetim paneli, özel form akışı veya işletmenize özgü başka bir web uygulaması için de iletişime geçebilirsiniz.',
-      customButton: 'Projeyi anlatın ↗',
     },
     contact: {
       title: 'Projenizi Anlatın | Burak Can KAHRAMAN',

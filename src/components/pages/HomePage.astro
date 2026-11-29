@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { routes, ui, type Lang } from '../../i18n/config';
+import { servicePath, services } from '../../data/services';
 
 interface Props {
   lang: Lang;
@@ -8,6 +9,16 @@ interface Props {
 
 const { lang } = Astro.props;
 const copy = ui[lang].home;
+const homeServices = lang === 'tr'
+  ? services.map((service) => ({
+      title: service.title,
+      description: service.shortDescription,
+      href: servicePath(service.slug),
+    }))
+  : ui.en.home.solutions.map((solution) => ({
+      ...solution,
+      href: `${routes[lang].services}#${solution.anchor}`,
+    }));
 ---
 
 <BaseLayout lang={lang} routeKey="home" title={copy.title} description={copy.description}>
@@ -52,13 +63,13 @@ const copy = ui[lang].home;
           <h2 id="solutions-title" class="mt-2 text-3xl font-black tracking-[-0.04em] text-[#171713] sm:text-4xl">{copy.solutionsTitle}</h2>
         </div>
         <div class="divide-y divide-[#171713] border-y border-[#171713]">
-          {copy.solutions.map((solution, index) => (
+          {homeServices.map((solution, index) => (
             <article class="group grid gap-3 py-6 sm:grid-cols-[2rem_0.75fr_1.25fr_auto] sm:items-start">
               <span class="font-mono text-xs text-[#f4511e]">0{index + 1}</span>
               <h3 class="font-bold text-[#171713]">{solution.title}</h3>
               <p class="text-sm leading-6 text-[#65645d]">{solution.description}</p>
-              <a href={`${routes[lang].services}#${solution.anchor}`} class="font-mono text-xs font-bold text-[#171713] underline decoration-[#f4511e] decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171713]">
-                {copy.solutionLink}
+              <a href={solution.href} aria-label={lang === 'tr' ? `${solution.title} detaylarını inceleyin` : undefined} class="font-mono text-sm font-bold text-[#171713] underline decoration-[#f4511e] decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#171713]">
+                {lang === 'tr' ? 'İnceleyin' : ui.en.home.solutionLink}
               </a>
             </article>
           ))}

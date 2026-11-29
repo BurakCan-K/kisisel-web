@@ -1,5 +1,90 @@
 ---
-import ServicesPage from '../components/pages/ServicesPage.astro';
+import '../styles/services.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceCTA from '../components/services/ServiceCTA.astro';
+import ServiceFAQ from '../components/services/ServiceFAQ.astro';
+import ServicePrice from '../components/services/ServicePrice.astro';
+import { generalFAQs, pricingDescription, pricingTerms, processSteps, quoteURL, servicePath, services } from '../data/services';
+import { siteOrigin } from '../data/site';
+import { routes } from '../i18n/config';
+
+const webService = services.find(({ comparison }) => comparison === 'web')!;
 ---
 
-<ServicesPage lang="tr" />
+<BaseLayout routeKey="services" title="Hizmetler ve Başlangıç Fiyatları | Burak Can Kahraman"
+  description="Kurumsal web sitesi paketlerini, WhatsApp siparişli dijital kataloğu, e-ticaret, randevu ve özel yazılım çözümlerini kapsam ve başlangıç fiyatlarına göre inceleyin."
+  canonicalURL={siteOrigin + routes.tr.services}>
+  <div class="service-experience space-y-14 sm:space-y-20">
+    <div>
+      <header class="border-b border-(--ink) pb-8 sm:pb-10">
+        <p class="svc-eyebrow">Hizmetler &amp; Dijital Çözümler</p>
+        <h1 class="mt-4 max-w-4xl text-[clamp(2.45rem,7vw,5.25rem)] leading-[.98] font-black tracking-[-.065em]">İşletmenizin ihtiyaçlarına özel dijital çözümler.</h1>
+        <p class="mt-5 max-w-3xl text-lg leading-8 text-(--muted)">Profesyonel web sitelerinden e-ticaret sistemlerine, randevu uygulamalarından özel yazılım çözümlerine kadar işletmenizin ihtiyaçlarına uygun, sürdürülebilir ve geliştirilebilir dijital çözümler sunuyorum.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a class="svc-button" data-primary href="#hizmet-kategorileri">Hizmetleri İnceleyin</a>
+          <a class="svc-button" href="#service-cta-title">Projenizi Konuşalım</a>
+        </div>
+      </header>
+      <nav id="hizmet-kategorileri" aria-label="Hizmet kategorileri" class="scroll-mt-6 border-b border-(--ink)">
+        <ul class="flex flex-wrap gap-x-5 gap-y-1 py-2" role="list">
+          {services.map((service) => (
+            <li><a href={`#${service.slug}`} class="inline-flex min-h-11 items-center text-sm font-bold hover:underline hover:decoration-(--signal) hover:underline-offset-4">{service.category}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <section aria-label="Hizmetler">
+        {services.map((service, index) => (
+          <article id={service.slug} class="grid scroll-mt-6 gap-5 border-b border-(--ink) py-8 sm:grid-cols-[3rem_minmax(0,1fr)] sm:py-10 lg:grid-cols-[3rem_minmax(0,1fr)_15rem]">
+            <span class="svc-eyebrow flex size-10 items-center justify-center border border-(--line)" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <div>
+              {service.comparison === 'web' && <span id="web-sitesi" class="block scroll-mt-8"></span>}
+              {service.slug === 'randevu-uygulamalari' && <span id="randevu" class="block scroll-mt-8"></span>}
+              <h2 class="text-2xl font-black tracking-tight"><a href={servicePath(service.slug)} class="hover:underline hover:decoration-(--signal) hover:underline-offset-4">{service.title}</a></h2>
+              <p class="mt-3 max-w-xl leading-7 text-(--muted)">{service.shortDescription}</p>
+              <ul class="mt-4 space-y-1 border-l-2 border-(--signal) pl-3">
+                {service.includedFeatures.slice(0, 3).map((feature) => <li>{feature}</li>)}
+              </ul>
+              <p class="mt-4 max-w-xl text-sm leading-6 text-(--muted)"><strong class="text-(--ink)">Kimler için?</strong> {service.targetAudiences.join(' · ')}</p>
+            </div>
+            <div class="flex flex-col items-start gap-3 border-l border-(--line) pl-4 sm:col-start-2 lg:col-start-3 lg:row-start-1">
+              <ServicePrice price={service.startingPrice} />
+              <a class="svc-button" href={servicePath(service.slug)} aria-label={`${service.title} detaylarını inceleyin`}>Detayları İnceleyin</a>
+              <a class="svc-link inline-flex min-h-11 items-center" href={quoteURL(service.title)} aria-label={`${service.title} için WhatsApp üzerinden teklif alın`}>Teklif Alın</a>
+            </div>
+          </article>
+        ))}
+      </section>
+    </div>
+
+    <section class="grid gap-5 border border-(--ink) border-l-4 border-l-(--signal) bg-(--service-surface) p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7" aria-labelledby="packages-title">
+      <div>
+        <h2 id="packages-title" class="text-2xl font-black tracking-tight">Hangi web sitesi paketi size uygun?</h2>
+        <p class="mt-2 leading-7 text-(--muted)">Temel tanıtım, yönetim paneli ve gelişmiş kurumsal paketleri özelliklerine göre karşılaştırın.</p>
+      </div>
+      <a class="svc-button" href={`${servicePath(webService.slug)}#karsilastirma`}>Paketleri Karşılaştırın</a>
+    </section>
+
+    <section aria-labelledby="pricing-title" id="fiyatlandirma" class="scroll-mt-6">
+      <h2 class="svc-heading" id="pricing-title">Şeffaf ve ihtiyaca özel fiyatlandırma.</h2>
+      <p class="mt-4 max-w-3xl leading-7 text-(--muted)">{pricingDescription}</p>
+      <ul class="mt-5 divide-y divide-(--line) border-y border-(--ink)">
+        {pricingTerms.map((term) => <li class="py-3 leading-7">{term}</li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="process-title">
+      <h2 class="svc-heading mb-6" id="process-title">Projeniz nasıl ilerler?</h2>
+      <ol class="grid gap-px border border-(--line) bg-(--line) sm:grid-cols-2 lg:grid-cols-3" role="list">
+        {processSteps.map(([title, description], index) => (
+          <li class="bg-(--service-surface) p-5">
+            <span class="svc-eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <h3 class="mt-2 text-lg font-bold">{title}</h3>
+            <p class="mt-2 leading-7 text-(--muted)">{description}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <ServiceFAQ questions={generalFAQs} />
+    <ServiceCTA />
+  </div>
+</BaseLayout>

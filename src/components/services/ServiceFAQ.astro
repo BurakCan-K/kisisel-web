@@ -1,0 +1,23 @@
+---
+import type { FAQ } from '../../data/services';
+
+interface Props { questions: readonly FAQ[] }
+const { questions } = Astro.props;
+---
+
+<section aria-labelledby="faq-title">
+  <h2 id="faq-title" class="svc-heading mb-6">Sıkça sorulan sorular</h2>
+  <div class="divide-y divide-(--line) border-y border-(--ink)">
+    {questions.map(([question, answer]) => (
+      <details class="group">
+        <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-1 py-4 font-bold [&::-webkit-details-marker]:hidden">
+          {question}
+          <span aria-hidden="true" class="shrink-0 font-mono text-lg text-(--service-accent-text)">
+            <span class="group-open:hidden">+</span><span class="hidden group-open:inline">−</span>
+          </span>
+        </summary>
+        <p class="max-w-3xl px-1 pb-5 leading-7 text-(--muted)">{answer}</p>
+      </details>
+    ))}
+  </div>
+</section>
