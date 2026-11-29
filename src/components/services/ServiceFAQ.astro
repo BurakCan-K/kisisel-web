@@ -1,12 +1,13 @@
 ---
 import type { FAQ } from '../../data/services';
+import type { Lang } from '../../i18n/config';
 
-interface Props { questions: readonly FAQ[] }
-const { questions } = Astro.props;
+interface Props { questions: readonly FAQ[]; lang?: Lang }
+const { questions, lang = 'tr' } = Astro.props;
 ---
 
 <section aria-labelledby="faq-title">
-  <h2 id="faq-title" class="svc-heading mb-6">Sıkça sorulan sorular</h2>
+  <h2 id="faq-title" class="svc-heading mb-6">{lang === 'en' ? 'Frequently asked questions' : 'Sıkça sorulan sorular'}</h2>
   <div class="divide-y divide-(--line) border-y border-(--ink)">
     {questions.map(([question, answer]) => (
       <details class="group">

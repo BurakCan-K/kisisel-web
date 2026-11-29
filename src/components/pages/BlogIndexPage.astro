@@ -18,12 +18,12 @@ const dateFormatter = new Intl.DateTimeFormat(ui[lang].locale, { dateStyle: 'lon
 ---
 
 <BaseLayout lang={lang} routeKey="blog" title={copy.title} description={copy.description} canonicalURL={siteOrigin + path}>
-  <div class="service-experience" data-blog-index>
+  <div class="service-experience" data-blog-index data-category-param={isTurkish ? 'kategori' : 'category'}>
     <header class="border-b border-(--ink) pb-8 sm:pb-10">
       <p class="svc-eyebrow">{isTurkish ? 'Araştırma ve uygulama notları' : copy.eyebrow}</p>
       <h1 class="mt-3 text-[clamp(3rem,8vw,6rem)] leading-none font-black tracking-[-.065em]">{copy.heading}</h1>
       <p class="mt-4 max-w-3xl text-lg leading-8 text-(--muted)">
-        {isTurkish ? 'Dijitalleşme, tüketici davranışı ve web tasarımı üzerine kaynakçalı incelemeler ve uygulama notları.' : copy.intro}
+        {isTurkish ? 'Dijitalleşme, tüketici davranışı ve web tasarımı üzerine kaynakçalı incelemeler ve uygulama notları.' : 'Research articles and practical notes on digitalisation, consumer behaviour and website design.'}
       </p>
     </header>
 
@@ -31,7 +31,7 @@ const dateFormatter = new Intl.DateTimeFormat(ui[lang].locale, { dateStyle: 'lon
       <nav aria-label={isTurkish ? 'Makale kategorileri' : 'Article categories'} class="flex flex-wrap gap-2 border-b border-(--line) py-4">
         <a href={path} data-blog-filter="" aria-current="true" class="svc-button text-sm" data-primary>{isTurkish ? 'Tüm Yazılar' : 'All Articles'}</a>
         {categories.map((category) => (
-          <a href={`${path}?kategori=${encodeURIComponent(category)}`} data-blog-filter={category} class="svc-button text-sm">{category}</a>
+          <a href={`${path}?${isTurkish ? 'kategori' : 'category'}=${encodeURIComponent(category)}`} data-blog-filter={category} class="svc-button text-sm">{category}</a>
         ))}
       </nav>
     )}
@@ -81,14 +81,14 @@ const dateFormatter = new Intl.DateTimeFormat(ui[lang].locale, { dateStyle: 'lon
 </BaseLayout>
 
 <script>
-  const index = document.querySelector('[data-blog-index]');
+  const index = document.querySelector<HTMLElement>('[data-blog-index]');
   if (index) {
     const links = Array.from(index.querySelectorAll<HTMLAnchorElement>('[data-blog-filter]'));
     const articles = Array.from(index.querySelectorAll<HTMLElement>('[data-blog-category]'));
     const count = index.querySelector('[data-blog-count]');
 
     function updateCategory() {
-      const category = new URLSearchParams(location.search).get('kategori') ?? '';
+      const category = new URLSearchParams(location.search).get(index?.dataset.categoryParam ?? 'kategori') ?? '';
       const active = links.some((link) => link.dataset.blogFilter === category) ? category : '';
       for (const article of articles) article.hidden = Boolean(active && article.dataset.blogCategory !== active);
       for (const link of links) {

@@ -1,19 +1,22 @@
 ---
 import '../styles/global.css';
+import SeoHead from '../components/SeoHead.astro';
+import { otherLang, type Lang } from '../i18n/config';
+import { cardPath } from '../i18n/detail-routes';
 
 interface Props {
   title: string;
   description: string;
   canonicalURL: string;
   image?: string;
+  lang?: Lang;
 }
 
-const { title, description, canonicalURL, image = '/og-image.png' } = Astro.props;
-const socialImage = new URL(image, canonicalURL).href;
+const { title, description, canonicalURL, image, lang = 'tr' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="tr">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,16 +24,8 @@ const socialImage = new URL(image, canonicalURL).href;
     <meta name="theme-color" content="#f3f0e8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
-
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={socialImage} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:type" content="profile" />
-    <meta property="og:locale" content="tr_TR" />
+    <SeoHead lang={lang} title={title} description={description} canonical={canonicalURL}
+      alternatePath={cardPath(otherLang(lang))} image={image} type="profile" />
   </head>
 
   <body class="min-h-screen antialiased">

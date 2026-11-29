@@ -1,6 +1,7 @@
 ---
 title: "Eskişehir’de İşletmeler ve Dijitalleşme: Yerel Rekabetin Yeni Yüzü"
 slug: "eskisehir-isletmeler-dijitallesme"
+translationKey: "eskisehir-isletmeler-dijitallesme"
 category: "Dijital Dönüşüm"
 excerpt: "Eskişehir’deki KOBİ’lere ilişkin akademik araştırmalar ve TÜİK verileri ışığında yerel işletmeler için uygulanabilir bir dijitalleşme yol haritası."
 seoTitle: "Eskişehir’de İşletmeler ve Dijitalleşme | KOBİ Rehberi"

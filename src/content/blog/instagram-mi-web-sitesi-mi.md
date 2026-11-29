@@ -1,6 +1,7 @@
 ---
 title: "Instagram mı, Web Sitesi mi? İşletmeler İçin Birbirini Tamamlayan İki Dijital Kanal"
 slug: "instagram-mi-web-sitesi-mi"
+translationKey: "instagram-mi-web-sitesi-mi"
 category: "Dijital Pazarlama"
 excerpt: "Instagram ve web sitesinin müşteri yolculuğundaki farklı görevleri, örnek sektör senaryoları ve ölçülebilir dijital kanal stratejileri."
 seoTitle: "Instagram mı Web Sitesi mi? İşletmeler İçin Karşılaştırma"

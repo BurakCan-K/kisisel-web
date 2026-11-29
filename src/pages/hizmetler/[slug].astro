@@ -13,6 +13,7 @@ import {
 } from '../../data/services';
 import { siteOrigin } from '../../data/site';
 import { routes } from '../../i18n/config';
+import { localizedServicePath } from '../../i18n/detail-routes';
 
 export function getStaticPaths() {
   return services.map((service, index) => ({ params: { slug: service.slug }, props: { service, index } }));
@@ -47,7 +48,7 @@ const structuredData = {
 ---
 
 <BaseLayout routeKey="services" title={`${service.title} | Burak Can Kahraman`}
-  description={service.shortDescription} canonicalURL={canonicalURL} translated={false}>
+  description={service.shortDescription} canonicalURL={canonicalURL} alternatePath={localizedServicePath(service.slug, 'en')}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
   <div class="service-experience space-y-14 sm:space-y-20">
     <div>

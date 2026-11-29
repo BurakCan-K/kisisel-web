@@ -1,10 +1,16 @@
 ---
 import { formatPrice } from '../../data/services';
-interface Props { price: number | null }
-const { price } = Astro.props;
+import type { Lang } from '../../i18n/config';
+interface Props { price: number | null; lang?: Lang }
+const { price, lang = 'tr' } = Astro.props;
+const label = lang === 'tr'
+  ? (price === null ? 'Fiyatlandırma' : 'Başlangıç fiyatı')
+  : (price === null ? 'Pricing' : 'Starting price');
+const amount = lang === 'tr' ? formatPrice(price)
+  : price === null ? 'Custom quote' : `${new Intl.NumberFormat('en-GB').format(price)} TRY`;
 ---
 
 <div>
-  <p class="font-mono text-sm text-(--muted)">{price === null ? 'Fiyatlandırma' : 'Başlangıç fiyatı'}</p>
-  <p class="mt-1 text-3xl font-black tracking-tight">{formatPrice(price)}</p>
+  <p class="font-mono text-sm text-(--muted)">{label}</p>
+  <p class="mt-1 text-3xl font-black tracking-tight">{amount}</p>
 </div>

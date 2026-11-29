@@ -159,8 +159,8 @@ export const ui = {
       submit: 'Projemi gönder',
     },
     blog: {
-      title: 'Blog | Burak Can KAHRAMAN',
-      description: 'Yazılım geliştirme, web teknolojileri ve dijital üretim üzerine notlar ve rehberler.',
+      title: 'Blog ve Araştırma Notları | Burak Can Kahraman',
+      description: 'Dijitalleşme, tüketici davranışı, web tasarımı ve yazılım geliştirme üzerine kaynakçalı makaleler ve uygulama notları.',
       eyebrow: 'Dijital çalışma defteri',
       heading: 'Blog',
       intro: 'Yazılım geliştirme, web teknolojileri ve üretirken öğrendiklerim üzerine notlar.',
@@ -351,8 +351,8 @@ export const ui = {
       submit: 'Send project inquiry',
     },
     blog: {
-      title: 'Blog | Burak Can KAHRAMAN',
-      description: 'Notes and guides on software development, web technologies, and digital production.',
+      title: 'Research and Web Development Blog | Burak Can Kahraman',
+      description: 'Research articles and practical notes on digitalisation, consumer behaviour, web design and software development.',
       eyebrow: 'Digital work notes',
       heading: 'Blog',
       intro: 'Notes on software development, web technologies, and lessons learned while building.',

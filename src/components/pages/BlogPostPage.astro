@@ -5,8 +5,10 @@ import BlogContents from '../blog/BlogContents.astro';
 import '../../styles/services.css';
 import '../../styles/blog.css';
 import { blogDescription, blogOrder, blogPath, blogShareImage, readingMinutes, type BlogPost } from '../../data/blog';
-import { projectPath, projects } from '../../data/projects';
-import { servicePath, services } from '../../data/services';
+import { projects } from '../../data/projects';
+import { services } from '../../data/services';
+import { servicesEn } from '../../data/services-en';
+import { localizedProjectPath, localizedServicePath } from '../../i18n/detail-routes';
 import { siteOrigin } from '../../data/site';
 import { routes, ui, type Lang } from '../../i18n/config';
 
@@ -36,10 +38,14 @@ const relatedServiceSlugs: Record<string, string[]> = {
   'Dijital Kültür': ['kurumsal-web-sitesi'],
   'Dijital Pazarlama': ['kurumsal-web-sitesi', 'dijital-urun-katalogu'],
   'Web Tasarımı ve Kullanıcı Deneyimi': ['kurumsal-web-sitesi', 'randevu-uygulamalari'],
+  'Digital Transformation': ['kurumsal-web-sitesi', 'dijital-urun-katalogu'],
+  'Digital Culture': ['kurumsal-web-sitesi'],
+  'Digital Marketing': ['kurumsal-web-sitesi', 'dijital-urun-katalogu'],
+  'Web Design and User Experience': ['kurumsal-web-sitesi', 'randevu-uygulamalari'],
 };
-const relatedServices = services.filter((service) => relatedServiceSlugs[category]?.includes(service.slug));
-const references = post.body?.split(/^## Kaynakça\s*$/m)[1] ?? '';
-const referencesHeading = headings.find((heading) => heading.text === 'Kaynakça');
+const relatedServices = (isTurkish ? services : servicesEn).filter((service) => relatedServiceSlugs[category]?.includes(service.slug));
+const references = post.body?.split(/^## (?:Kaynakça|References)\s*$/m)[1] ?? '';
+const referencesHeading = headings.find((heading) => heading.text === (isTurkish ? 'Kaynakça' : 'References'));
 const citations = [...references.matchAll(/\]\((https:\/\/[^\s)]+)\)/g)].map((match) => match[1]);
 const structuredData = {
   '@context': 'https://schema.org',
@@ -86,7 +92,7 @@ const structuredData = {
         {data.pubDate && <time datetime={data.pubDate.toISOString()}>{dateFormatter.format(data.pubDate)}</time>}
         {data.updatedAt && <span>{isTurkish ? 'İçerik güncellemesi' : 'Updated'} <time datetime={data.updatedAt.toISOString()}>{dateFormatter.format(data.updatedAt)}</time></span>}
         <span>{readingMinutes(post)} {isTurkish ? 'dk okuma' : 'min read'}</span>
-        {referencesHeading && <a class="svc-link inline-flex min-h-9 items-center" href={`#${referencesHeading.slug}`}>Kaynakça</a>}
+        {referencesHeading && <a class="svc-link inline-flex min-h-9 items-center" href={`#${referencesHeading.slug}`}>{isTurkish ? 'Kaynakça' : 'References'}</a>}
       </div>
       {data.tags.length > 0 && <ul class="mt-4 flex flex-wrap gap-2" aria-label={isTurkish ? 'Etiketler' : 'Tags'} role="list">
         {data.tags.map((tag) => <li class="border border-(--line) px-2 py-1 text-sm text-(--muted)">{tag}</li>)}
@@ -128,15 +134,15 @@ const structuredData = {
     {(relatedServices.length > 0 || relatedProjects.length > 0) && (
       <div class="mt-9 grid gap-6 border-y border-(--line) py-6 sm:grid-cols-2">
         {relatedProjects.length > 0 && <section aria-labelledby="blog-related-projects">
-          <h2 id="blog-related-projects" class="text-xl font-bold">Makalede geçen portföy örnekleri</h2>
+          <h2 id="blog-related-projects" class="text-xl font-bold">{isTurkish ? 'Makalede geçen portföy örnekleri' : 'Portfolio examples in this article'}</h2>
           <ul class="mt-2 space-y-2" role="list">
-            {relatedProjects.map((project) => <li><a class="svc-link" href={projectPath(project.slug)}>{project.title}</a></li>)}
+            {relatedProjects.map((project) => <li><a class="svc-link" href={localizedProjectPath(project.slug, lang)}>{project.title}</a></li>)}
           </ul>
         </section>}
         {relatedServices.length > 0 && <section aria-labelledby="blog-related-services">
-          <h2 id="blog-related-services" class="text-xl font-bold">İlgili hizmetler</h2>
+          <h2 id="blog-related-services" class="text-xl font-bold">{isTurkish ? 'İlgili hizmetler' : 'Related services'}</h2>
           <ul class="mt-2 space-y-2" role="list">
-            {relatedServices.map((service) => <li><a class="svc-link" href={servicePath(service.slug)}>{service.title}</a></li>)}
+            {relatedServices.map((service) => <li><a class="svc-link" href={localizedServicePath(service.slug, lang)}>{service.title}</a></li>)}
           </ul>
         </section>}
       </div>

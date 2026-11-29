@@ -1,0 +1,97 @@
+---
+import '../../../styles/services.css';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ServicePrice from '../../../components/services/ServicePrice.astro';
+import ServiceFAQ from '../../../components/services/ServiceFAQ.astro';
+import ServiceComparison from '../../../components/services/ServiceComparison.astro';
+import ProjectPreview from '../../../components/projects/ProjectPreview.astro';
+import { commerceComparisonEn, englishQuoteURL, servicesEn, webComparisonEn, webPackagesEn } from '../../../data/services-en';
+import { projectsEn } from '../../../data/projects-en';
+import { englishServiceSlug, localizedServicePath, localizedSolutionPath } from '../../../i18n/detail-routes';
+import { routes } from '../../../i18n/config';
+import { siteOrigin } from '../../../data/site';
+
+export const getStaticPaths = () => servicesEn.map((service) => ({
+  params: { slug: englishServiceSlug(service.slug) }, props: { service },
+}));
+interface Props { service: (typeof servicesEn)[number] }
+const { service } = Astro.props;
+const canonical = siteOrigin + localizedServicePath(service.slug, 'en');
+const related = projectsEn.filter(({ relatedServices }) => relatedServices.includes(service.slug));
+const commerceSlugs = ['dijital-urun-katalogu', 'e-ticaret'];
+const commerce = commerceSlugs.includes(service.slug);
+const columns = servicesEn.flatMap((item) => commerceSlugs.includes(item.slug) && item.price !== null
+  ? [{ label: item.category, title: item.title, price: item.price, href: localizedServicePath(item.slug, 'en') }] : []);
+const packages = service.slug === 'kurumsal-web-sitesi';
+const structured = {
+  '@context': 'https://schema.org', '@type': 'Service', url: canonical,
+  name: service.title, description: service.description,
+  provider: { '@type': 'Person', name: 'Burak Can Kahraman', url: siteOrigin + routes.en.home },
+};
+---
+
+<BaseLayout lang="en" routeKey="services" title={`${service.title} | Burak Can Kahraman`} description={service.description}
+  canonicalURL={canonical} alternatePath={localizedServicePath(service.slug, 'tr')}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(structured).replaceAll('<', '\\u003c')} />
+  <div class="service-experience space-y-12 sm:space-y-16">
+    <header class="border-y border-(--ink) py-7">
+      <a class="svc-link" href={routes.en.services}>All services</a>
+      <p class="svc-eyebrow mt-5">{service.category}</p>
+      <h1 class="mt-2 text-[clamp(2.2rem,6vw,4.8rem)] leading-none font-black tracking-[-.055em] [overflow-wrap:anywhere]">{service.title}</h1>
+      <p class="mt-4 max-w-3xl text-lg leading-8 text-(--muted)">{service.description}</p>
+      <div class="mt-5 flex flex-wrap items-end gap-4">
+        <ServicePrice price={service.price} lang="en" />
+        <a href={englishQuoteURL(service.title)} class="svc-button" data-primary>Request a quote</a>
+        {(packages || commerce) && <a class="svc-button" href="#comparison">View comparison</a>}
+      </div>
+    </header>
+    <section>
+      <h2 class="svc-heading">{service.price === null ? 'Possible project scope' : 'What’s included'}</h2>
+      <p class="mt-3 text-(--muted)">{service.audience}</p>
+      <ul class="mt-4 grid gap-x-6 border-y border-(--line) sm:grid-cols-2">
+        {service.features.map((feature) => <li class="border-b border-(--line) py-3">{feature}</li>)}
+      </ul>
+      {service.scope && <p class="mt-4 border-l-2 border-(--signal) pl-4 leading-7">{service.scope}</p>}
+      {service.extras && <div class="mt-6">
+        <h3 class="text-xl font-bold">Available as add-ons</h3>
+        <ul class="mt-2 list-disc space-y-1 pl-5">{service.extras.map((extra) => <li>{extra}</li>)}</ul>
+      </div>}
+      {service.exclusions && <p class="mt-4 text-(--muted)">{service.exclusions}</p>}
+    </section>
+    {packages && <>
+      <section>
+        <h2 class="svc-heading mb-5">Business website packages</h2>
+        <div class="grid gap-4 md:grid-cols-3">
+          {webPackagesEn.map((item) => <article class:list={['flex flex-col border border-(--ink) border-t-4 bg-(--service-surface) p-5', item.recommended && 'border-t-(--signal)']}>
+            <h3 class="text-xl font-black">{item.title}</h3>
+            <p class="my-3 leading-7 text-(--muted)">{item.description}</p>
+            <ServicePrice price={item.price} lang="en" />
+            <ul class="my-4 grow list-disc space-y-1 pl-5">{item.features.map((feature) => <li>{feature}</li>)}</ul>
+            <p class="mb-4 text-sm leading-6">{item.note}</p>
+            <a class="svc-button" href={englishQuoteURL(item.title)}>Request a package quote</a>
+          </article>)}
+        </div>
+      </section>
+      <ServiceComparison lang="en" title="Website package comparison" introduction="Compare the initial scope and select the package that matches your content and management needs."
+        columns={webPackagesEn} rows={webComparisonEn} getQuoteURL={englishQuoteURL} />
+    </>}
+    {commerce && <ServiceComparison lang="en" title="Digital catalogue or online store?"
+      introduction="A catalogue supports product enquiries. An online store adds cart, payments and order management."
+      columns={columns} rows={commerceComparisonEn} getQuoteURL={englishQuoteURL} />}
+    {related.length > 0 && <section>
+      <h2 class="svc-heading mb-4">Related live projects</h2>
+      <nav class="mb-5 flex flex-wrap gap-3" aria-label="Industry solutions">
+        <a class="svc-button" href={localizedSolutionPath('dis-klinikleri', 'en')}>Dental clinics</a>
+        <a class="svc-button" href={localizedSolutionPath('organizasyon-isletmeleri', 'en')}>Event businesses</a>
+      </nav>
+      <div class="grid gap-x-6 gap-y-9 md:grid-cols-2">
+        {related.map((item) => <ProjectPreview project={item} lang="en" />)}
+      </div>
+    </section>}
+    <ServiceFAQ questions={service.faq} lang="en" />
+    <div class="flex flex-wrap gap-3 border-t border-(--ink) pt-5">
+      <a class="svc-button" data-primary href={englishQuoteURL(service.title)}>Discuss your project on WhatsApp</a>
+      <a class="svc-button" href={routes.en.contact}>Contact form</a>
+    </div>
+  </div>
+</BaseLayout>

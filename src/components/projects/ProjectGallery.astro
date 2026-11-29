@@ -1,26 +1,29 @@
 ---
 import type { ProjectImage } from '../../data/projects';
 
-interface Props { images: ProjectImage[] }
-const { images } = Astro.props;
+import type { Lang } from '../../i18n/config';
+
+interface Props { images: ProjectImage[]; lang?: Lang }
+const { images, lang = 'tr' } = Astro.props;
+const en = lang === 'en';
 ---
 
 {images.length > 0 && (
   <section aria-labelledby="project-gallery-title" data-project-gallery>
-    <h2 id="project-gallery-title" class="svc-heading">Proje galerisi</h2>
+    <h2 id="project-gallery-title" class="svc-heading">{en ? 'Project gallery' : 'Proje galerisi'}</h2>
     <div class="mt-5 grid gap-5 sm:grid-cols-2">
       {images.map((image) => (
         <figure class="min-w-0">
-          <a href={image.src} data-gallery-image data-alt={image.alt} aria-label={`${image.alt} görüntüsünü büyüt`} class="block border border-(--line) bg-(--service-surface)">
+          <a href={image.src} data-gallery-image data-alt={image.alt} aria-label={en ? `Enlarge ${image.alt}` : `${image.alt} görüntüsünü büyüt`} class="block border border-(--line) bg-(--service-surface)">
             <img src={image.thumbnail ?? image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="aspect-video w-full object-cover object-top" />
           </a>
           <figcaption class="mt-2 text-sm text-(--muted)">{image.alt}</figcaption>
         </figure>
       ))}
     </div>
-    <dialog aria-label="Büyütülmüş proje ekran görüntüsü" class="fixed inset-0 m-auto max-h-[90dvh] w-[min(94vw,75rem)] max-w-none overflow-auto border border-(--ink) bg-(--service-surface) p-3 backdrop:bg-black/65">
+    <dialog aria-label={en ? 'Enlarged project screenshot' : 'Büyütülmüş proje ekran görüntüsü'} class="fixed inset-0 m-auto max-h-[90dvh] w-[min(94vw,75rem)] max-w-none overflow-auto border border-(--ink) bg-(--service-surface) p-3 backdrop:bg-black/65">
       <form method="dialog" class="sticky top-0 flex justify-end pb-2">
-        <button class="svc-button focus-visible:outline-2 focus-visible:outline-offset-2" autofocus>Kapat</button>
+        <button class="svc-button focus-visible:outline-2 focus-visible:outline-offset-2" autofocus>{en ? 'Close' : 'Kapat'}</button>
       </form>
       <img alt="" class="mx-auto h-auto max-w-full" data-enlarged-image />
     </dialog>

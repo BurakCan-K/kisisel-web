@@ -1,0 +1,90 @@
+---
+import '../../styles/services.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectGallery from '../projects/ProjectGallery.astro';
+import ServicePrice from '../services/ServicePrice.astro';
+import { projectQuoteURL, type Project } from '../../data/projects';
+import { services } from '../../data/services';
+import { siteOrigin } from '../../data/site';
+import { otherLang, routes, type Lang } from '../../i18n/config';
+import { localizedProjectPath, localizedServicePath } from '../../i18n/detail-routes';
+import { projectsEn } from '../../data/projects-en';
+import { englishQuoteURL, servicesEn } from '../../data/services-en';
+
+interface Props { project: Project; lang: Lang }
+const { project, lang } = Astro.props;
+const en = lang === 'en';
+const english = en ? projectsEn.find(({ slug }) => slug === project.slug) : undefined;
+const englishText = english?.english;
+const t = (tr: string, enText: string) => en ? enText : tr;
+const { desktopImage, mobileImage } = project;
+const relatedService = services.find((service) => project.relatedServices.includes(service.slug));
+const liveLabel = en ? `Visit ${project.title} (new tab)` : `${project.title} canlı web sitesini aç (yeni sekme)`;
+const screenshotAlt = (index: number) => `${project.title} ${index === 0 ? 'desktop' : 'mobile'} screenshot`;
+---
+
+<BaseLayout lang={lang} routeKey="projects" title={`${project.title} | ${t("Web Sitesi Portföyü", "Website Portfolio")}`}
+  description={englishText?.description ?? project.shortDescription} canonicalURL={siteOrigin + localizedProjectPath(project.slug, lang)}
+  image={project.socialImage} alternatePath={localizedProjectPath(project.slug, otherLang(lang))}>
+  <div class="service-experience space-y-12 sm:space-y-16">
+    <div>
+      <nav class="mb-6" aria-label={t('Sayfa yolu', 'Breadcrumb')}>
+        <a class="svc-link" href={routes[lang].projects}>{t('Tüm Projeler', 'All projects')}</a>
+        <span aria-hidden="true" class="mx-1">/</span>
+        <span aria-current="page" class="text-sm text-(--muted)">{project.title}</span>
+      </nav>
+      <header class="border-y border-(--ink) py-7 sm:py-10">
+        <p class="svc-eyebrow">{englishText?.sector ?? project.sector}</p>
+        <h1 class="mt-3 text-[clamp(2.45rem,7vw,5.25rem)] leading-none font-black tracking-[-.065em]">{project.title}</h1>
+        <p class="mt-4 font-bold">{en ? (project.slug === 'dyt-alperen-kayihan' ? 'Personal website project' : 'Industry website demo') : project.projectType}</p>
+        <p class="mt-2 max-w-3xl text-lg leading-8 text-(--muted)">{englishText?.description ?? project.fullDescription}</p>
+        <p class="mt-4 max-w-3xl border-l-2 border-(--signal) pl-3 text-sm leading-6">{englishText?.note ?? project.note}</p>
+        <a class="svc-button mt-5" data-primary href={project.liveUrl} aria-label={liveLabel} target="_blank" rel="noopener noreferrer">{t('Canlı Siteyi İncele', 'Visit live site')}</a>
+      </header>
+    </div>
+    <section aria-labelledby="device-title">
+      <h2 id="device-title" class="svc-heading">{t('Masaüstü ve mobil görünüm', 'Desktop and mobile views')}</h2>
+      <div class="mt-5 grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_22%]">
+        {[desktopImage, mobileImage].map((image, index) => (
+          <figure class:list={['min-w-0', index === 1 && 'mx-auto w-full max-w-54 sm:max-w-none']}>
+            <a href={image.src} target="_blank" rel="noopener noreferrer" aria-label={en ? `${screenshotAlt(index)} (new tab)` : `${image.alt} (yeni sekme)`} class="block border border-(--line) bg-(--service-surface) p-2">
+              <img src={image.src} alt={en ? screenshotAlt(index) : image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="h-auto w-full" />
+            </a>
+            <figcaption class="mt-2 text-sm text-(--muted)">{index === 0 ? t('Masaüstü', 'Desktop') : t('Mobil', 'Mobile')}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+    <section class="grid gap-7 border-y border-(--ink) py-6 md:grid-cols-2" aria-label={t('Proje yaklaşımı', 'Project approach')}>
+      <div>
+        <h2 class="svc-heading">{t('Projenin amacı', 'Project goal')}</h2>
+        <p class="mt-3 leading-7 text-(--muted)">{englishText?.goal ?? project.projectGoal}</p>
+      </div>
+      <div>
+        <h2 class="svc-heading">{t('Tasarım yaklaşımı', 'Design approach')}</h2>
+        <p class="mt-3 leading-7 text-(--muted)">{englishText?.design ?? project.designApproach}</p>
+      </div>
+    </section>
+    <section aria-labelledby="features-title">
+      <h2 id="features-title" class="svc-heading">{t('Öne çıkan özellikler', 'Key features')}</h2>
+      <ul class="mt-4 grid gap-x-6 border-y border-(--ink) md:grid-cols-2">
+        {(englishText?.features ?? project.features).map((feature) => <li class="border-b border-(--line) px-1 py-3">{feature}</li>)}
+      </ul>
+    </section>
+    <ProjectGallery images={english?.galleryImages ?? project.galleryImages} lang={lang} />
+    {project.fullImage && <a href={project.fullImage} target="_blank" rel="noopener noreferrer" class="svc-link inline-flex min-h-11 items-center">{t('Tam Sayfa Masaüstü Görüntüsü (yeni sekme)', 'Full desktop screenshot (new tab)')}</a>}
+    <section class="border border-(--ink) border-t-4 border-t-(--signal) bg-(--service-surface) p-5 sm:p-8" aria-labelledby="project-quote-title">
+      <h2 id="project-quote-title" class="svc-heading">{t('İşletmeniz için benzer bir web sitesi mi istiyorsunuz?', 'Need a similar website for your business?')}</h2>
+      <p class="mt-3 max-w-3xl leading-7 text-(--muted)">{t('İlgili hizmetin başlangıç kapsamını inceleyebilir veya işletmenizin ihtiyaçlarına göre bir teklif isteyebilirsiniz.', 'Explore the initial service scope or request a quote based on your business requirements.')}</p>
+      {relatedService && <div class="mt-5">
+        <p class="mb-2 text-sm font-bold">{t('İlgili hizmet', 'Related service')} · {en ? servicesEn.find(({ slug }) => slug === relatedService.slug)?.title : relatedService.title}</p>
+        <ServicePrice price={relatedService.startingPrice} lang={lang} />
+      </div>}
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a class="svc-button" data-primary href={en ? englishQuoteURL(`a website similar to ${project.title}`) : projectQuoteURL(project)}>{t('Benzer Bir Proje İçin Teklif Al', 'Request a project quote')}</a>
+        <a class="svc-button" href={relatedService ? localizedServicePath(relatedService.slug, lang) : routes[lang].services}>{t('Hizmetleri ve Fiyatları İncele', 'View services and pricing')}</a>
+        <a class="svc-button" href={project.liveUrl} aria-label={liveLabel} target="_blank" rel="noopener noreferrer">{t('Canlı Web Sitesini İncele', 'Visit live website')}</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

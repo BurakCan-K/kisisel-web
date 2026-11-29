@@ -1,35 +1,42 @@
 ---
-import { projectPath, type Project } from '../../data/projects';
+import { type Project } from '../../data/projects';
+
+import { englishSectorSlugs, projectsEn } from '../../data/projects-en';
+import { localizedProjectPath } from '../../i18n/detail-routes';
+import type { Lang } from '../../i18n/config';
 
 interface Props {
+  lang?: Lang;
   project: Project;
   eager?: boolean;
 }
-const { project, eager = false } = Astro.props;
+const { project, eager = false, lang = 'tr' } = Astro.props;
 const { desktopImage, mobileImage, title } = project;
+const en = lang === 'en';
+const english = en ? projectsEn.find(({ slug }) => slug === project.slug)?.english : undefined;
 ---
 
-<article class="grid min-w-0 content-start gap-4 border-t border-(--ink) pt-4" data-project-sector={project.sectorKey}>
-  <a href={projectPath(project.slug)} aria-label={`${title} proje detayları`} class="block min-w-0">
+<article class="grid min-w-0 content-start gap-4 border-t border-(--ink) pt-4" data-project-sector={en ? englishSectorSlugs[project.sectorKey] : project.sectorKey}>
+  <a href={localizedProjectPath(project.slug, lang)} aria-label={en ? `View ${title} project details` : `${title} proje detayları`} class="block min-w-0">
     {desktopImage ? (
       <div class:list={['grid items-end gap-2 border border-(--line) bg-(--service-surface) p-2', mobileImage && 'grid-cols-[minmax(0,1fr)_22%]']}>
-        <img src={desktopImage.thumbnail ?? desktopImage.src} alt={desktopImage.alt} width={desktopImage.width} height={desktopImage.height}
+        <img src={desktopImage.thumbnail ?? desktopImage.src} alt={en ? `${title} desktop screenshot` : desktopImage.alt} width={desktopImage.width} height={desktopImage.height}
           class="aspect-[1440/1000] w-full border border-(--line) object-cover object-top" loading={eager ? 'eager' : 'lazy'} decoding="async" />
-        {mobileImage && <img src={mobileImage.src} alt={mobileImage.alt} width={mobileImage.width} height={mobileImage.height}
+        {mobileImage && <img src={mobileImage.src} alt={en ? `${title} mobile screenshot` : mobileImage.alt} width={mobileImage.width} height={mobileImage.height}
           class="aspect-[390/844] w-full border border-(--line) object-cover object-top" loading={eager ? 'eager' : 'lazy'} decoding="async" />}
       </div>
     ) : (
-      <div class="grid aspect-[1440/1000] place-content-center border border-(--line) bg-(--service-surface) p-4 text-center text-sm text-(--muted)">Canlı siteye giderek projeyi inceleyin.</div>
+      <div class="grid aspect-[1440/1000] place-content-center border border-(--line) bg-(--service-surface) p-4 text-center text-sm text-(--muted)">{en ? 'See the live site for a preview.' : 'Canlı siteye giderek projeyi inceleyin.'}</div>
     )}
   </a>
   <div>
-    <p class="svc-eyebrow"><span aria-hidden="true">{String(project.displayOrder).padStart(2, '0')} / </span>{project.sector}</p>
+    <p class="svc-eyebrow"><span aria-hidden="true">{String(project.displayOrder).padStart(2, '0')} / </span>{english?.sector ?? project.sector}</p>
     <h3 class="mt-1 text-2xl font-black tracking-tight">{title}</h3>
-    <p class="mt-1 text-sm font-medium text-(--muted)">{project.projectType}</p>
-    <p class="mt-3 leading-7 text-(--muted)">{project.shortDescription}</p>
+    <p class="mt-1 text-sm font-medium text-(--muted)">{en ? (project.slug === 'dyt-alperen-kayihan' ? 'Personal website project' : 'Industry website demo') : project.projectType}</p>
+    <p class="mt-3 leading-7 text-(--muted)">{english?.description ?? project.shortDescription}</p>
     <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1">
-      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`${title} canlı sitesini incele (yeni sekme)`} class="svc-link inline-flex min-h-11 items-center">Canlı Siteyi İncele</a>
-      <a href={projectPath(project.slug)} aria-label={`${title} proje detaylarını incele`} class="svc-link inline-flex min-h-11 items-center">Proje Detayları</a>
+      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={en ? `Visit ${title} (new tab)` : `${title} canlı sitesini incele (yeni sekme)`} class="svc-link inline-flex min-h-11 items-center">{en ? 'Visit live site' : 'Canlı Siteyi İncele'}</a>
+      <a href={localizedProjectPath(project.slug, lang)} aria-label={en ? `View ${title} project details` : `${title} proje detaylarını incele`} class="svc-link inline-flex min-h-11 items-center">{en ? 'Project details' : 'Proje Detayları'}</a>
     </div>
   </div>
 </article>

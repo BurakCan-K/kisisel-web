@@ -1,6 +1,7 @@
 ---
 title: "Doğru Web Sitesi ile Doğru Müşteri Kitlesine Ulaşmak: Güven, Deneyim ve Dönüşüm"
 slug: "dogru-web-sitesi-dogru-musteri-kitlesi"
+translationKey: "dogru-web-sitesi-dogru-musteri-kitlesi"
 category: "Web Tasarımı ve Kullanıcı Deneyimi"
 excerpt: "Hedef kitleye uygun web sitesi tasarımının güven, erişilebilirlik ve müşteri kararlarıyla ilişkisini akademik kanıtlar ve pratik örneklerle inceleyin."
 seoTitle: "Doğru Web Sitesi ve Müşteri Kitlesi | UX, SEO ve Güven"

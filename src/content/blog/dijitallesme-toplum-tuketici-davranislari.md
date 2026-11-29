@@ -1,6 +1,7 @@
 ---
 title: "Dijitalleşme Toplumu Nasıl Etkiliyor? Sosyal Medya, Güven ve Tüketici Davranışları"
 slug: "dijitallesme-toplum-tuketici-davranislari"
+translationKey: "dijitallesme-toplum-tuketici-davranislari"
 category: "Dijital Kültür"
 excerpt: "İnternetin günlük hayata etkisini, sosyal karşılaştırmayı, çevrim içi yorumları ve tüketicinin karar süreçlerini akademik araştırmalarla inceleyin."
 seoTitle: "Sosyal Medya ve Dijitalleşmenin Tüketiciye Etkisi"

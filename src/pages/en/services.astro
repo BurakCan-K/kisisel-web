@@ -1,5 +1,73 @@
 ---
-import ServicesPage from '../../components/pages/ServicesPage.astro';
+import '../../styles/services.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServicePrice from '../../components/services/ServicePrice.astro';
+import ServiceFAQ from '../../components/services/ServiceFAQ.astro';
+import { englishQuoteURL, servicesEn } from '../../data/services-en';
+import { englishServiceSlug, localizedServicePath, localizedSolutionPath } from '../../i18n/detail-routes';
+import { routes } from '../../i18n/config';
+
+const steps = [
+  ['Discovery', 'Discuss your business, audience and priorities.'],
+  ['Scope and quote', 'Agree on functionality, costs and delivery terms.'],
+  ['Design', 'Review a design that reflects your business.'],
+  ['Development', 'Build the approved site and connect the required systems.'],
+  ['Testing and launch', 'Check functionality, accessibility and layout across devices.'],
+  ['Handover and support', 'Share usage guidance and agree on ongoing support.'],
+];
 ---
 
-<ServicesPage lang="en" />
+<BaseLayout lang="en" routeKey="services" title="Website Services and Starting Prices | Burak Can Kahraman"
+  description="Explore business website packages, product catalogues, e-commerce, appointment booking and custom software, with starting prices in TRY.">
+  <div class="service-experience space-y-14">
+    <div>
+      <header class="border-b border-(--ink) pb-8">
+        <p class="svc-eyebrow">Services and digital solutions</p>
+        <h1 class="mt-4 max-w-4xl text-[clamp(2.35rem,7vw,5.25rem)] leading-none font-black tracking-[-.06em]">Websites and software built around your business</h1>
+        <p class="mt-5 max-w-3xl text-lg leading-8 text-(--muted)">Browse business websites, web stores and custom applications. Compare the initial scope, starting prices and options for your team.</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a class="svc-button" data-primary href="#services">Explore services</a>
+          <a class="svc-button" href={routes.en.contact}>Discuss your project</a>
+        </div>
+      </header>
+      <nav id="services" class="flex flex-wrap gap-x-5 gap-y-2 border-b border-(--ink) py-4" aria-label="Service categories">
+        {servicesEn.map((service) => <a class="svc-link" href={`#${englishServiceSlug(service.slug)}`}>{service.category}</a>)}
+      </nav>
+      {servicesEn.map((service, index) => (
+        <article id={englishServiceSlug(service.slug)} class="grid gap-5 border-b border-(--ink) py-7 lg:grid-cols-[3rem_minmax(0,1fr)_14rem]">
+          <span class="svc-eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          <div>
+            <h2 class="text-2xl font-black tracking-tight">{service.title}</h2>
+            <p class="mt-2 max-w-2xl leading-7 text-(--muted)">{service.description}</p>
+            <p class="mt-3 text-sm">{service.audience}</p>
+          </div>
+          <div class="border-l border-(--line) pl-4">
+            <ServicePrice price={service.price} lang="en" />
+            <a class="svc-link mt-2 inline-flex min-h-11 items-center" href={localizedServicePath(service.slug, 'en')}>Service details</a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <section aria-labelledby="pricing">
+      <h2 id="pricing" class="svc-heading">How pricing works</h2>
+      <p class="mt-3 max-w-3xl leading-7 text-(--muted)">Starting prices cover the initial scope. Design requirements, integrations, added features and support affect the final quote. Hosting, domain renewal, licences and third-party fees are identified in the proposal.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a class="svc-button" href={`${localizedServicePath('kurumsal-web-sitesi', 'en')}#comparison`}>Compare website packages</a>
+        <a class="svc-button" href={localizedSolutionPath('dis-klinikleri', 'en')}>Dental clinics</a>
+        <a class="svc-button" href={localizedSolutionPath('organizasyon-isletmeleri', 'en')}>Event businesses</a>
+      </div>
+    </section>
+    <section aria-labelledby="project-process">
+      <h2 id="project-process" class="svc-heading mb-5">How a project works</h2>
+      <ol class="grid gap-px border border-(--line) bg-(--line) sm:grid-cols-2 lg:grid-cols-3" role="list">
+        {steps.map(([title, description], index) => <li class="bg-(--service-surface) p-5">
+          <span aria-hidden="true" class="svc-eyebrow">{String(index + 1).padStart(2, '0')}</span>
+          <h3 class="mt-2 text-lg font-bold">{title}</h3>
+          <p class="mt-2 leading-7 text-(--muted)">{description}</p>
+        </li>)}
+      </ol>
+    </section>
+    <ServiceFAQ lang="en" questions={servicesEn.flatMap(({ faq }) => faq)} />
+    <a class="svc-button" data-primary href={englishQuoteURL('a website or software project')}>Request a quote on WhatsApp</a>
+  </div>
+</BaseLayout>

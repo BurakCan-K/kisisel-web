@@ -9,6 +9,7 @@ import { sectorSolutions, solutionPath } from '../../data/sector-solutions';
 import { servicePath, services, webComparison, webPackages } from '../../data/services';
 import { siteOrigin } from '../../data/site';
 import { routes } from '../../i18n/config';
+import { localizedSolutionPath } from '../../i18n/detail-routes';
 
 export function getStaticPaths() {
   return sectorSolutions.map((solution) => ({ params: { slug: solution.slug }, props: { solution } }));
@@ -27,7 +28,7 @@ const canonicalURL = siteOrigin + solutionPath(solution.slug);
 
 <BaseLayout routeKey="services" title={`${solution.label} İçin Web Sitesi | Burak Can Kahraman`}
   description={solution.description} canonicalURL={canonicalURL}
-  image={`/images/projects/share/${solution.slug}.webp`} translated={false}>
+  image={`/images/projects/share/${solution.slug}.webp`} alternatePath={localizedSolutionPath(solution.slug, 'en')}>
   <div class="service-experience space-y-12 sm:space-y-16">
     <header class="border-b border-(--ink) pb-7">
       <p class="svc-eyebrow">{solution.label} / Web Sitesi Çözümleri</p>

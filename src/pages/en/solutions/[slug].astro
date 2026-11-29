@@ -1,0 +1,87 @@
+---
+import '../../../styles/services.css';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ServiceComparison from '../../../components/services/ServiceComparison.astro';
+import ServicePrice from '../../../components/services/ServicePrice.astro';
+import ProjectPreview from '../../../components/projects/ProjectPreview.astro';
+import { projectsEn } from '../../../data/projects-en';
+import { sectorSolutions } from '../../../data/sector-solutions';
+import { servicesEn, webComparisonEn, webPackagesEn } from '../../../data/services-en';
+import { whatsappMessageURL } from '../../../data/projects';
+import { englishSolutionSlug, localizedServicePath, localizedSolutionPath } from '../../../i18n/detail-routes';
+import { siteOrigin } from '../../../data/site';
+import { routes } from '../../../i18n/config';
+
+export function getStaticPaths() {
+  return sectorSolutions.map((solution) => ({ params: { slug: englishSolutionSlug(solution.slug) }, props: { solution } }));
+}
+interface Props { solution: (typeof sectorSolutions)[number] }
+const { solution } = Astro.props;
+const dental = solution.showAppointments;
+const title = dental ? 'Professional Websites for Dental Clinics' : 'Websites for Event and Venue Businesses';
+const description = dental
+  ? 'Present your dental team, clinic information and directions on an accessible website. Explore a live demo, website packages and appointment booking options.'
+  : 'Show your venue, event concepts and photo albums on a responsive website. Explore two live demos and compare website packages.';
+const features = dental ? [
+  ['Clinic and team information', 'Introduce the clinic and its dental team using approved professional information.'],
+  ['Accessible service information', 'Publish clear informational pages and review the content and image permissions before release.'],
+  ['Contact and directions', 'Make telephone details, opening hours, location and map links easy to find on mobile.'],
+  ['Content management', 'Choose a management panel if your team needs to maintain pages and articles.'],
+] : [
+  ['Event service pages', 'Explain your ceremonies, corporate events or other services on dedicated pages.'],
+  ['Venue and concept imagery', 'Present your space, layouts and event concepts in a visual portfolio.'],
+  ['Photo albums', 'Organise approved event photography in albums. Choose a management panel to update your own content.'],
+  ['Enquiries and WhatsApp', 'Give visitors an easy way to ask about an event or request a quote from the relevant page.'],
+];
+const examples = projectsEn.filter(({ slug }) => solution.projectSlugs.includes(slug));
+const appointment = servicesEn.find(({ slug }) => slug === 'randevu-uygulamalari');
+const message = dental
+  ? 'Hello, I looked at your website solution for dental clinics. Could we discuss a quote for our clinic?'
+  : 'Hello, I looked at your website examples for event businesses. Could we discuss a website for our business?';
+const canonical = siteOrigin + localizedSolutionPath(solution.slug, 'en');
+---
+
+<BaseLayout lang="en" routeKey="services" title={`${title} | Burak Can Kahraman`} description={description}
+  canonicalURL={canonical} alternatePath={localizedSolutionPath(solution.slug, 'tr')} image={`/images/projects/share/${solution.slug}.webp`}>
+  <div class="service-experience space-y-12 sm:space-y-16">
+    <header class="border-b border-(--ink) pb-8">
+      <p class="svc-eyebrow">{dental ? 'Dental clinics' : 'Event businesses'}</p>
+      <h1 class="mt-4 max-w-4xl text-[clamp(2.2rem,7vw,4.8rem)] leading-none font-black tracking-[-.055em] [overflow-wrap:anywhere]">{title}</h1>
+      <p class="mt-4 max-w-3xl text-lg leading-8 text-(--muted)">{description}</p>
+      <div class="mt-5 flex flex-wrap items-end gap-4">
+        <ServicePrice price={webPackagesEn[0].price} lang="en" />
+        <a class="svc-button" data-primary href={whatsappMessageURL(message)}>Get a WhatsApp quote</a>
+        <a class="svc-button" href="#live-examples">See live examples</a>
+      </div>
+    </header>
+    <section id="live-examples">
+      <h2 class="svc-heading mb-5">Live website examples</h2>
+      <div class:list={['grid gap-6', examples.length > 1 ? 'md:grid-cols-2' : 'max-w-3xl']}>
+        {examples.map((project, index) => <ProjectPreview project={project} lang="en" eager={index === 0} />)}
+      </div>
+      <p class="mt-4 text-sm leading-6 text-(--muted)">
+        {dental ? 'Dental House is an informational demo pending official clinic content approval.' : 'These are sector demos. The temporary Elit Cafe & Events imagery does not represent the actual venue.'}
+      </p>
+    </section>
+    <section>
+      <h2 class="svc-heading mb-4">What your website can include</h2>
+      <dl class="grid gap-x-6 border-t border-(--line) md:grid-cols-2">
+        {features.map(([heading, text]) => <div class="border-b border-(--line) py-4">
+          <dt class="font-bold">{heading}</dt><dd class="mt-1 leading-7 text-(--muted)">{text}</dd>
+        </div>)}
+      </dl>
+    </section>
+    <ServiceComparison lang="en" title="Compare website packages" introduction="Compare starting prices and functionality. The final quote reflects the content, design and integrations you need."
+      columns={webPackagesEn} rows={webComparisonEn} getQuoteURL={(pkg) => whatsappMessageURL(`${message} I am interested in ${pkg}.`)} />
+    {dental && appointment && <section class="border border-(--line) bg-(--service-surface) p-5">
+      <h2 class="text-2xl font-black">Separate service · Appointment booking</h2>
+      <p class="my-3 text-(--muted)">Booking is scoped separately. If you need a website and booking application together, the combined project is quoted individually.</p>
+      <ServicePrice price={appointment.price} lang="en" />
+      <a class="svc-link mt-2 inline-flex min-h-11 items-center" href={localizedServicePath(appointment.slug, 'en')}>View appointment booking service</a>
+    </section>}
+    <div class="flex flex-wrap gap-3 border-t border-(--ink) pt-5">
+      <a class="svc-button" data-primary href={whatsappMessageURL(message)}>Discuss your website</a>
+      <a class="svc-button" href={routes.en.contact}>Contact form</a>
+    </div>
+  </div>
+</BaseLayout>

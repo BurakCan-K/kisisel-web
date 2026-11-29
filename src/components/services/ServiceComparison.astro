@@ -1,5 +1,6 @@
 ---
 import { formatPrice, quoteURL, type ComparisonRow } from '../../data/services';
+import type { Lang } from '../../i18n/config';
 
 interface Column {
   label: string;
@@ -14,27 +15,30 @@ interface Props {
   columns: Column[];
   rows: ComparisonRow[];
   getQuoteURL?: (title: string) => string;
+  lang?: Lang;
 }
-const { title, introduction, columns, rows, getQuoteURL = quoteURL } = Astro.props;
+const { title, introduction, columns, rows, getQuoteURL = quoteURL, lang = 'tr' } = Astro.props;
+const en = lang === 'en';
+const availability = { 'Dahil': 'Included', 'Yok': 'Not included', 'Ek hizmet': 'Add-on', 'Kapsama bağlı': 'Scope dependent' };
 ---
 
-<section id="karsilastirma" class="scroll-mt-8" aria-labelledby="comparison-title" data-service-comparison>
+<section id={en ? 'comparison' : 'karsilastirma'} class="scroll-mt-8" aria-labelledby="comparison-title" data-service-comparison data-lang={lang}>
   <h2 id="comparison-title" class="svc-heading">{title}</h2>
   <p class="mt-3 max-w-3xl leading-7 text-(--muted)">{introduction}</p>
   <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-sm text-(--muted) lg:hidden">Sütunları görmek için tabloyu yana kaydırabilirsiniz.</p>
+    <p class="text-sm text-(--muted) lg:hidden">{en ? 'Scroll sideways to see all columns.' : 'Sütunları görmek için tabloyu yana kaydırabilirsiniz.'}</p>
     <label hidden data-filter-label class="min-h-11 items-center gap-2 text-sm font-bold [&:not([hidden])]:inline-flex">
       <input type="checkbox" class="size-5 accent-(--service-accent-text)" data-differences />
-      Sadece farkları göster
+      {en ? 'Show differences only' : 'Sadece farkları göster'}
     </label>
     <span data-row-count class="sr-only" role="status"></span>
   </div>
-  <div class="mt-2 overflow-x-auto border border-(--ink) bg-(--service-surface)" role="region" aria-label="Kaydırılabilir karşılaştırma tablosu" tabindex="0">
+  <div class="mt-2 overflow-x-auto border border-(--ink) bg-(--service-surface)" role="region" aria-label={en ? 'Scrollable comparison table' : 'Kaydırılabilir karşılaştırma tablosu'} tabindex="0">
     <table class="w-full min-w-135 border-separate border-spacing-0 text-left text-sm">
       <caption class="sr-only">{title}</caption>
       <thead>
         <tr>
-          <th scope="col" class="sticky left-0 z-10 w-[32%] border-b border-(--ink) bg-(--paper) p-3">Özellik</th>
+          <th scope="col" class="sticky left-0 z-10 w-[32%] border-b border-(--ink) bg-(--paper) p-3">{en ? 'Feature' : 'Özellik'}</th>
           {columns.map((column) => (
             <th scope="col" class:list={['border-b border-l border-(--ink) p-3 align-top', column.recommended ? 'bg-[#f4511e]/15' : 'bg-(--paper)']}>
               {column.href ? <a href={column.href} class="svc-link">{column.label}</a> : column.label}
@@ -44,8 +48,8 @@ const { title, introduction, columns, rows, getQuoteURL = quoteURL } = Astro.pro
       </thead>
       <tbody>
         <tr>
-          <th scope="row" class="sticky left-0 border-b border-(--line) bg-(--paper) p-3">Başlangıç fiyatı</th>
-          {columns.map((column) => <td class="border-b border-l border-(--line) p-3 font-bold">{formatPrice(column.price)}</td>)}
+          <th scope="row" class="sticky left-0 border-b border-(--line) bg-(--paper) p-3">{en ? 'Starting price' : 'Başlangıç fiyatı'}</th>
+          {columns.map((column) => <td class="border-b border-l border-(--line) p-3 font-bold">{en ? `${column.price.toLocaleString('en-GB')} TRY` : formatPrice(column.price)}</td>)}
         </tr>
         {rows.map(({ label, values }) => (
           <tr data-shared={values.every((value) => value === values[0]) ? 'true' : 'false'}>
@@ -53,7 +57,7 @@ const { title, introduction, columns, rows, getQuoteURL = quoteURL } = Astro.pro
             {values.map((value) => (
               <td class="border-b border-l border-(--line) p-3">
                 {value === 'Dahil' && <span aria-hidden="true" class="mr-1 font-bold text-(--service-accent-text)">✓</span>}
-                {value}
+                {en ? availability[value] : value}
               </td>
             ))}
           </tr>
@@ -61,10 +65,10 @@ const { title, introduction, columns, rows, getQuoteURL = quoteURL } = Astro.pro
       </tbody>
       <tfoot>
         <tr>
-          <th scope="row" class="sticky left-0 bg-(--paper) p-3">Teklif</th>
+          <th scope="row" class="sticky left-0 bg-(--paper) p-3">{en ? 'Quote' : 'Teklif'}</th>
           {columns.map((column) => (
             <td class="border-l border-(--line) p-3">
-              <a href={getQuoteURL(column.title)} aria-label={`${column.label} için teklif alın`} class="svc-button">Teklif alın</a>
+              <a href={getQuoteURL(column.title)} aria-label={en ? `Request a quote for ${column.label}` : `${column.label} için teklif alın`} class="svc-button">{en ? 'Get a quote' : 'Teklif alın'}</a>
             </td>
           ))}
         </tr>
@@ -83,7 +87,9 @@ const { title, introduction, columns, rows, getQuoteURL = quoteURL } = Astro.pro
     const differentRows = comparison.querySelectorAll('[data-shared="false"]').length;
     const update = () => {
       for (const row of sharedRows) row.hidden = filter.checked;
-      status.textContent = filter.checked ? `${differentRows} farklı özellik gösteriliyor.` : 'Tüm özellikler gösteriliyor.';
+      status.textContent = comparison.dataset.lang === 'en'
+        ? (filter.checked ? `${differentRows} differences shown.` : 'All features shown.')
+        : (filter.checked ? `${differentRows} farklı özellik gösteriliyor.` : 'Tüm özellikler gösteriliyor.');
     };
     label.hidden = false;
     filter.addEventListener('change', update);

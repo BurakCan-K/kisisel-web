@@ -20,7 +20,7 @@ export function blogOrder(a: BlogPost, b: BlogPost) {
 
 export function readingMinutes(post: BlogPost) {
   const text = (post.body ?? '')
-    .split(/^## Kaynakça\s*$/m)[0]
+    .split(/^## (?:Kaynakça|References)\s*$/m)[0]
     .replace(/<details\b[\s\S]*?<\/details>/g, '')
     .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
     .replace(/\]\([^)]+\)/g, ']')

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SeoHead from '../components/SeoHead.astro';
 import { otherLang, routes, ui, type Lang, type RouteKey } from '../i18n/config';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
   canonicalURL?: string;
   alternatePath?: string;
   translated?: boolean;
@@ -22,6 +24,7 @@ const {
   title,
   description,
   image,
+  imageAlt,
   canonicalURL,
   alternatePath,
   translated = true,
@@ -33,7 +36,6 @@ const {
 const copy = ui[lang];
 const pageTitle = title ?? copy.layout.defaultTitle;
 const pageDescription = description ?? copy.layout.defaultDescription;
-const pageImage = image ?? (lang === 'tr' ? '/og-image.png' : '/og-image-en.png');
 const alternateLang = otherLang(lang);
 const languagePath = alternatePath ?? routes[alternateLang][routeKey];
 const currentYear = new Date().getFullYear();
@@ -51,23 +53,9 @@ const navigation: Array<{ key: RouteKey; label: string; href: string }> = (
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <title>{pageTitle}</title>
-    <meta name="description" content={pageDescription} />
-    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
-    {translated && <>
-      <link rel="alternate" hreflang={lang} href={Astro.url.pathname} />
-      <link rel="alternate" hreflang={alternateLang} href={languagePath} />
-      <link rel="alternate" hreflang="x-default" href={lang === 'tr' ? Astro.url.pathname : languagePath} />
-    </>}
-
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={pageDescription} />
-    <meta property="og:image" content={canonicalURL ? new URL(pageImage, canonicalURL).href : pageImage} />
-    {canonicalURL && <meta property="og:url" content={canonicalURL} />}
-    <meta property="og:type" content={ogType} />
-    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
-    {ogType === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
-    <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
+    <SeoHead lang={lang} title={pageTitle} description={pageDescription} canonical={canonicalURL ?? routes[lang][routeKey]}
+      alternatePath={translated ? languagePath : undefined} image={image} imageAlt={imageAlt}
+      type={ogType} publishedTime={publishedTime} modifiedTime={modifiedTime} />
   </head>
 
   <body class="min-h-screen antialiased">

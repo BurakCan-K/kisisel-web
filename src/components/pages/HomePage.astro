@@ -5,6 +5,10 @@ import { servicePath, services } from '../../data/services';
 import '../../styles/services.css';
 import ProjectPreview from '../projects/ProjectPreview.astro';
 import { featuredProjects } from '../../data/projects';
+import { featuredProjectsEn } from '../../data/projects-en';
+import { servicesEn } from '../../data/services-en';
+import { localizedServicePath } from '../../i18n/detail-routes';
+import { siteOrigin } from '../../data/site';
 
 interface Props {
   lang: Lang;
@@ -12,27 +16,36 @@ interface Props {
 
 const { lang } = Astro.props;
 const copy = ui[lang].home;
+const profile = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'Burak Can Kahraman', url: siteOrigin + routes[lang].home, inLanguage: lang },
+    { '@type': 'Person', name: 'Burak Can Kahraman', url: siteOrigin + routes[lang].home },
+  ],
+};
 const homeServices = lang === 'tr'
   ? services.map((service) => ({
       title: service.title,
       description: service.shortDescription,
       href: servicePath(service.slug),
     }))
-  : ui.en.home.solutions.map((solution) => ({
-      ...solution,
-      href: `${routes[lang].services}#${solution.anchor}`,
+  : servicesEn.map((service) => ({
+      title: service.title,
+      description: service.description,
+      href: localizedServicePath(service.slug, 'en'),
     }));
 ---
 
 <BaseLayout lang={lang} routeKey="home" title={copy.title} description={copy.description}>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(profile).replaceAll('<', '\\u003c')} />
   <div class="space-y-24 lg:space-y-32">
-    <section class="grid gap-12 border-b border-[#171713] pb-16 lg:grid-cols-[1.45fr_0.55fr] lg:items-end lg:pb-24" aria-labelledby="hero-title">
+    <section class="grid grid-cols-[minmax(0,1fr)] gap-12 border-b border-[#171713] pb-16 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.55fr)] lg:items-end lg:pb-24" aria-labelledby="hero-title">
       <div>
         <div class="mb-8 flex items-center gap-3 font-mono text-[11px] font-bold tracking-[0.18em] uppercase">
           <span class="h-px w-10 bg-[#f4511e]"></span>
           {copy.eyebrow}
         </div>
-        <h1 id="hero-title" class="max-w-4xl text-[clamp(3.2rem,8vw,7rem)] leading-[0.88] font-black tracking-[-0.075em] text-[#171713]">
+        <h1 id="hero-title" class="max-w-4xl text-[clamp(2.55rem,8vw,7rem)] leading-[0.88] font-black tracking-[-0.075em] text-[#171713] [overflow-wrap:anywhere]">
           {copy.titleBefore} <span class="text-[#f4511e]">{copy.titleHighlight}</span> {copy.titleAfter}
         </h1>
         <p class="mt-8 max-w-2xl text-lg leading-8 text-[#65645d] sm:text-xl">{copy.intro}</p>
@@ -93,32 +106,16 @@ const homeServices = lang === 'tr'
         </div>
       </section>
     ) : (
-    <section aria-labelledby="featured-projects-title">
-      <div class="mb-8 flex items-end justify-between gap-6 border-b border-[#171713] pb-4">
-        <div>
-          <p class="font-mono text-[10px] font-bold tracking-[0.18em] text-[#f4511e] uppercase">{copy.projectsEyebrow}</p>
-          <h2 id="featured-projects-title" class="mt-2 text-3xl font-black tracking-[-0.04em] text-[#171713] sm:text-4xl">{copy.projectsTitle}</h2>
+      <section class="service-experience" aria-labelledby="featured-projects-title">
+        <div class="mb-6 border-b border-(--ink) pb-5">
+          <p class="svc-eyebrow">Portfolio / Selected work</p>
+          <h2 id="featured-projects-title" class="svc-heading mt-3">Web projects across industries</h2>
+          <a class="svc-link mt-3 inline-flex min-h-11 items-center" href={routes.en.projects}>View all projects</a>
         </div>
-        <a href={routes[lang].projects} class="hidden font-mono text-xs font-bold text-[#171713] underline decoration-[#f4511e] decoration-2 underline-offset-4 sm:block">{copy.allProjects}</a>
-      </div>
-      <div>
-        {copy.projects.map((project, index) => (
-          <article class="group grid gap-5 border-b border-[#cfcbc0] py-7 sm:grid-cols-[3rem_1fr_auto] sm:items-start">
-            <span class="font-mono text-xs font-bold text-[#f4511e]">0{index + 1}</span>
-            <div>
-              <p class="mb-2 font-mono text-[10px] font-bold tracking-wider text-[#65645d] uppercase">{project.type}</p>
-              <h3 class="text-2xl font-bold tracking-[-0.035em] text-[#171713] transition-transform group-hover:translate-x-2">{project.title}</h3>
-              <p class="mt-2 max-w-xl leading-7 text-[#65645d]">{project.description}</p>
-            </div>
-            <ul class="flex flex-wrap gap-2 sm:justify-end" aria-label={`${project.title} technologies`}>
-              {project.technologies.map((technology) => (
-                <li class="border border-[#cfcbc0] px-2 py-1 font-mono text-[10px] font-bold text-[#65645d] uppercase">{technology}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </div>
-    </section>
+        <div class="grid gap-x-6 gap-y-10 md:grid-cols-2">
+          {featuredProjectsEn.map((project) => <ProjectPreview project={project} lang="en" />)}
+        </div>
+      </section>
     )}
 
     <section aria-labelledby="process-title">
