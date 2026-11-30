@@ -1,16 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ui, type Lang } from '../../i18n/config';
+import { contactEmail, contactFormAction, socialLinks } from '../../data/site';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const copy = ui[lang].contact;
 
-const socialLinks = [
-  { label: 'GitHub', href: 'https://github.com/' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-  { label: 'X', href: 'https://x.com/' },
-];
 ---
 
 <BaseLayout lang={lang} routeKey="contact" title={copy.title} description={copy.description}>
@@ -21,12 +17,12 @@ const socialLinks = [
       <p class="mt-5 max-w-2xl text-lg leading-8 text-[#65645d]">{copy.intro}</p>
     </header>
 
-    <div class="mt-12 grid gap-12 lg:grid-cols-[0.7fr_1.3fr]">
+    <div class="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
       <aside aria-label={copy.socialLabel}>
         <dl class="space-y-7 border-l border-[#171713] pl-5">
           <div>
             <dt class="font-mono text-[10px] font-bold tracking-widest text-[#f4511e] uppercase">{copy.emailLabel}</dt>
-            <dd class="mt-1"><a href="mailto:merhaba@example.com" class="font-bold text-[#171713] underline decoration-[#f4511e] underline-offset-4">merhaba@example.com</a></dd>
+            <dd class="mt-1"><a href={`mailto:${contactEmail}`} class="font-bold text-[#171713] underline decoration-[#f4511e] underline-offset-4 [overflow-wrap:anywhere]">{contactEmail}</a></dd>
           </div>
           <div>
             <dt class="font-mono text-[10px] font-bold tracking-widest text-[#f4511e] uppercase">{copy.locationLabel}</dt>
@@ -41,7 +37,7 @@ const socialLinks = [
         </dl>
       </aside>
 
-      <form action="https://formspree.io/f/xbgrqdvp" method="POST" class="space-y-6 border border-[#171713] bg-[#fffdf7] p-6 shadow-[8px_8px_0_#171713] sm:p-8">
+      <form action={contactFormAction} method="POST" class="space-y-6 border border-[#171713] bg-[#fffdf7] p-6 shadow-[8px_8px_0_#171713] sm:p-8">
         <input type="hidden" name="language" value={lang} />
         <div>
           <label for={`${lang}-full-name`} class="block font-mono text-xs font-bold tracking-wide text-[#171713] uppercase">{copy.fullName}</label>
@@ -54,6 +50,10 @@ const socialLinks = [
         <div>
           <label for={`${lang}-email`} class="block font-mono text-xs font-bold tracking-wide text-[#171713] uppercase">{copy.email}</label>
           <input id={`${lang}-email`} name="email" type="email" autocomplete="email" required class="mt-2 block w-full border-0 border-b border-[#171713] bg-transparent px-0 py-3 text-[#171713] outline-none transition focus:border-[#f4511e]" />
+        </div>
+        <div>
+          <label for={`${lang}-phone`} class="block font-mono text-xs font-bold tracking-wide text-[#171713] uppercase">{copy.phone} <span class="text-[#65645d] normal-case">{copy.optional}</span></label>
+          <input id={`${lang}-phone`} name="phone" type="tel" autocomplete="tel" class="mt-2 block w-full border-0 border-b border-[#171713] bg-transparent px-0 py-3 text-[#171713] outline-none transition focus:border-[#f4511e]" />
         </div>
         <div>
           <label for={`${lang}-project-type`} class="block font-mono text-xs font-bold tracking-wide text-[#171713] uppercase">{copy.projectType}</label>

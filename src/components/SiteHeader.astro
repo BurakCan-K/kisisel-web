@@ -1,0 +1,149 @@
+---
+import { otherLang, routes, ui, type Lang, type RouteKey } from '../i18n/config';
+
+interface Props {
+  lang: Lang;
+  routeKey: RouteKey;
+  languagePath: string;
+  translated: boolean;
+}
+const { lang, routeKey, languagePath, translated } = Astro.props;
+const copy = ui[lang].layout;
+const isTurkish = lang === 'tr';
+const other = otherLang(lang);
+const languageName = other === 'tr' ? 'Türkçe' : 'English';
+const languageLabel = `${copy.languageSwitcher}: ${languageName}`;
+const menuLabel = isTurkish ? 'Menü' : 'Menu';
+const closeLabel = isTurkish ? 'Kapat' : 'Close';
+const keys: RouteKey[] = ['home', 'projects', 'services', 'blog', 'contact'];
+const currentPath = Astro.url.pathname.replace(/\/$/, '');
+const navigation = keys.map((key, index) => ({
+  key, label: copy.nav[key], href: routes[lang][key], number: String(index + 1).padStart(2, '0'),
+  current: routes[lang][key].replace(/\/$/, '') === currentPath,
+}));
+---
+
+<header class="border-b border-(--ink) bg-(--paper)/95 backdrop-blur" data-site-header>
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4 md:py-5 lg:px-8">
+    <a href={routes[lang].home}
+      class="group inline-flex w-fit items-center gap-2 font-mono text-sm font-bold tracking-[-0.04em] focus-visible:outline-2 focus-visible:outline-offset-4 md:gap-3">
+      <span class="flex size-7 shrink-0 items-center justify-center bg-(--ink) text-[10px] text-(--paper) motion-safe:transition-transform motion-safe:group-hover:-rotate-6" aria-hidden="true">BCK</span>
+      <span>BURAK CAN <span class="text-[#a83516]">KAHRAMAN</span></span>
+    </a>
+    <button type="button" hidden data-open-menu aria-haspopup="dialog" aria-controls="site-mobile-menu" aria-expanded="false"
+      class="inline-flex min-h-11 items-center gap-2 border border-(--ink) px-2.5 font-mono text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-3 md:hidden">
+      <svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 5h14M3 10h14M3 15h14" />
+      </svg>
+      {menuLabel}
+    </button>
+    <nav aria-label={copy.mainNavigation} data-desktop-nav class="flex flex-wrap items-center gap-3">
+      <ul class="flex flex-wrap gap-x-1 gap-y-2 font-mono text-[11px] font-bold tracking-wider uppercase" role="list">
+        {navigation.map(({ key, label, href, number, current }) => (
+          <li>
+            <a href={href} aria-current={current ? 'page' : undefined}
+              class:list={['group inline-flex gap-1.5 px-2 py-1.5 transition-colors hover:bg-(--ink) hover:text-(--paper) focus-visible:outline-2 focus-visible:outline-offset-2', key === routeKey ? 'text-(--ink)' : 'text-(--muted)']}>
+              <span class="text-[#a83516] group-hover:text-(--paper)" aria-hidden="true">{number}</span>{label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={languagePath} lang={other} hreflang={translated ? other : undefined} aria-label={languageLabel}
+        class="border border-(--ink) px-2.5 py-1.5 font-mono text-[11px] font-bold tracking-wider uppercase hover:bg-(--signal) focus-visible:outline-2 focus-visible:outline-offset-2">
+        {other.toUpperCase()}
+      </a>
+    </nav>
+  </div>
+
+  <dialog id="site-mobile-menu" class="site-drawer" aria-labelledby="site-mobile-menu-title">
+    <div class="flex min-h-full flex-col px-5 py-6">
+      <div class="flex items-center justify-between gap-4 border-b border-(--ink) pb-4">
+        <p id="site-mobile-menu-title" class="text-2xl font-black tracking-tight">{menuLabel}</p>
+        <form method="dialog">
+          <button type="submit" autofocus
+            class="inline-flex min-h-11 items-center gap-2 border border-(--ink) px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-3">
+            {closeLabel}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" /></svg>
+          </button>
+        </form>
+      </div>
+      <nav class="mt-3" aria-label={copy.mainNavigation}>
+        <ul class="divide-y divide-(--line)" role="list">
+          {navigation.map(({ key, label, href, number, current }) => (
+            <li>
+              <a href={href} aria-current={current ? 'page' : undefined}
+                class:list={['flex min-h-14 items-center gap-4 px-2 text-lg font-bold hover:bg-[#fffdf7] focus-visible:outline-2 focus-visible:outline-offset-[-2px]', key === routeKey && 'bg-[#fffdf7]']}>
+                <span class="font-mono text-sm text-[#a83516]" aria-hidden="true">{number}</span>{label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-auto border-t border-(--ink) pt-4">
+        <a href={languagePath} lang={other} hreflang={translated ? other : undefined} aria-label={languageLabel}
+          class="inline-flex min-h-11 items-center gap-2 border border-(--ink) px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-3">
+          <span class="font-mono text-[#a83516]" aria-hidden="true">{other.toUpperCase()}</span> {languageName}
+        </a>
+      </div>
+    </div>
+  </dialog>
+</header>
+
+<style>
+  .site-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(88vw, 22rem);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    overscroll-behavior: contain;
+    overflow: auto;
+    border-left: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .site-drawer::backdrop { background: rgb(23 23 19 / 58%); }
+  :global(html:has(.site-drawer[open])) { overflow: hidden; }
+
+  @media (width < 48rem) {
+    [data-site-header][data-drawer-ready] [data-desktop-nav] { display: none; }
+    .site-drawer[open] { animation: drawer-enter 180ms ease-out; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-drawer[open] { animation: none; }
+  }
+
+  @keyframes drawer-enter { from { transform: translateX(100%); } }
+</style>
+
+<script>
+  const header = document.querySelector('[data-site-header]');
+  const drawer = header?.querySelector('dialog');
+  const trigger = header?.querySelector<HTMLButtonElement>('[data-open-menu]');
+
+  if (header && drawer && trigger && typeof drawer.showModal === 'function') {
+    const desktop = matchMedia('(min-width: 48rem)');
+    header.setAttribute('data-drawer-ready', '');
+    trigger.hidden = false;
+
+    trigger.addEventListener('click', () => {
+      drawer.showModal();
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    drawer.addEventListener('close', () => {
+      trigger.setAttribute('aria-expanded', 'false');
+      if (!desktop.matches) trigger.focus();
+    });
+    drawer.addEventListener('click', (event) => {
+      const outside = event.target === drawer && event.clientX < drawer.getBoundingClientRect().left;
+      if (outside) drawer.close();
+    });
+    desktop.addEventListener('change', ({ matches }) => {
+      if (matches && drawer.open) drawer.close();
+    });
+  }
+</script>
